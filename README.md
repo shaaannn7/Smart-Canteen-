@@ -19,38 +19,69 @@
 
 The **Smart Canteen System** is a high-performance, full-stack ecosystem designed to modernize campus and office dining. By integrating real-time socket communication with a sleek, mobile-first interface, it eliminates traditional bottlenecks like long queues and order mismanagement.
 
-> "Agility is the core of modern hospitality. Whether it's managing a busy kitchen or clearing stock via flash sales, our system puts the control back in the owner's hands."
-
 ---
 
 ## 📸 Visual Experience
 
-### 🚀 Seamless Onboarding
-A premium landing experience that sets the tone for a modern dining journey.
+### 🚀 Modern Landing Experience
+A premium, dark-themed entrance that sets the tone for a fast and fresh dining journey.
 
 <div align="center">
-  <img src="./screenshots/landing_page.png" width="800" alt="Landing Page" />
+  <img src="./screenshots/landing_page_v2.png" width="800" alt="Landing Page" />
 </div>
 
-### 📱 Student-Centric Menu
-Optimized for speed and visual appeal. Students can browse, filter, and order in seconds.
+### 📱 Student-First Interface
+The new UI features a clean, intuitive layout with categorical filtering and real-time item cards.
 
 <div align="center">
-  <img src="./screenshots/menu_page.png" width="800" alt="Student Menu" />
+  <img src="./screenshots/menu_page_v2.png" width="800" alt="Student Menu" />
 </div>
 
-### 🖥️ Master Kitchen Control
-The heart of the operation. Real-time order tracking and kitchen load balancing.
+### 🛒 Seamless Checkout & Payments
+A streamlined cart experience followed by a secure, real-time payment verification system.
 
 <div align="center">
-  <img src="./screenshots/admin_dashboard.png" width="800" alt="Admin Dashboard" />
+  <img src="./screenshots/cart_page_v2.png" width="400" alt="Cart Page" />
+  <img src="./screenshots/payment_modal_v2.png" width="400" alt="Payment Modal" />
 </div>
 
-### ⚙️ Dynamic Inventory & Sales
-Manage stock, prices, and "Flash Sales" with a single click.
+### ⚡ Real-Time Order Tracking
+Students can monitor their order status through a live-updating progress tracker powered by Socket.io.
 
 <div align="center">
-  <img src="./screenshots/admin_manage_menu.png" width="800" alt="Menu Management" />
+  <img src="./screenshots/order_tracking_v2.png" width="800" alt="Order Tracking" />
+</div>
+
+---
+
+## 🖥️ Kitchen Dashboard (Admin)
+
+### 🔐 Secure Access
+Dedicated admin portal for kitchen staff and canteen managers.
+
+<div align="center">
+  <img src="./screenshots/admin_login_v2.png" width="400" alt="Admin Login" />
+</div>
+
+### 📊 Live Order Management
+The command center for the kitchen. staff can track, prepare, and complete orders in real-time.
+
+<div align="center">
+  <img src="./screenshots/admin_orders_v2.png" width="800" alt="Admin Orders" />
+</div>
+
+### 📦 Inventory & Dynamic Pricing
+Mark items out-of-stock or trigger **Flash Sales** instantly to clear inventory before closing.
+
+<div align="center">
+  <img src="./screenshots/admin_menu_v2.png" width="800" alt="Menu Management" />
+</div>
+
+### 📈 Sales Analytics
+Visual insights into total revenue, order distribution by status, and top-ordered items.
+
+<div align="center">
+  <img src="./screenshots/admin_sales_v2.png" width="800" alt="Sales Analytics" />
 </div>
 
 ---
@@ -139,15 +170,6 @@ npm run dev
 
 Access the app at `http://localhost:3000`.  
 Access the dashboard at `http://localhost:3000/admin`.
-
----
-
-## 🗺️ System Blueprint
-Below is the conceptual layout of the Smart Canteen infrastructure.
-
-<div align="center">
-  <img src="./screenshots/canteen_map.png" width="600" alt="System Map" />
-</div>
 
 ---
 
