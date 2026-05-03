@@ -28,29 +28,29 @@ The **Smart Canteen System** is a high-performance, full-stack ecosystem designe
 A premium, dark-themed entrance that sets the tone for a fast and fresh dining journey.
 
 <div align="center">
-  <img src="./screenshots/landing_page_v2.png" width="800" alt="Landing Page" />
+  <img src="./screenshots/Screenshot (37).png" width="800" alt="Landing Page" />
 </div>
 
 ### 📱 Student-First Interface
 The new UI features a clean, intuitive layout with categorical filtering and real-time item cards.
 
 <div align="center">
-  <img src="./screenshots/menu_page_v2.png" width="800" alt="Student Menu" />
+  <img src="./screenshots/Screenshot (38).png" width="800" alt="Student Menu" />
 </div>
 
 ### 🛒 Seamless Checkout & Payments
 A streamlined cart experience followed by a secure, real-time payment verification system.
 
 <div align="center">
-  <img src="./screenshots/cart_page_v2.png" width="400" alt="Cart Page" />
-  <img src="./screenshots/payment_modal_v2.png" width="400" alt="Payment Modal" />
+  <img src="./screenshots/Screenshot (39).png" width="400" alt="Cart Page" />
+  <img src="./screenshots/Screenshot (40).png" width="400" alt="Payment Modal" />
 </div>
 
 ### ⚡ Real-Time Order Tracking
 Students can monitor their order status through a live-updating progress tracker powered by Socket.io.
 
 <div align="center">
-  <img src="./screenshots/order_tracking_v2.png" width="800" alt="Order Tracking" />
+  <img src="./screenshots/Screenshot (41).png" width="800" alt="Order Tracking" />
 </div>
 
 ---
@@ -61,28 +61,28 @@ Students can monitor their order status through a live-updating progress tracker
 Dedicated admin portal for kitchen staff and canteen managers.
 
 <div align="center">
-  <img src="./screenshots/admin_login_v2.png" width="400" alt="Admin Login" />
+  <img src="./screenshots/Screenshot (42).png" width="400" alt="Admin Login" />
 </div>
 
 ### 📊 Live Order Management
 The command center for the kitchen. Staff can track, prepare, and complete orders in real-time.
 
 <div align="center">
-  <img src="./screenshots/admin_orders_v2.png" width="800" alt="Admin Orders" />
+  <img src="./screenshots/Screenshot (43).png" width="800" alt="Admin Orders" />
 </div>
 
 ### 📦 Inventory & Dynamic Pricing
 Mark items out-of-stock or trigger **Flash Sales** instantly to clear inventory before closing.
 
 <div align="center">
-  <img src="./screenshots/admin_menu_v2.png" width="800" alt="Menu Management" />
+  <img src="./screenshots/Screenshot (44).png" width="800" alt="Menu Management" />
 </div>
 
 ### 📈 Sales Analytics
 Visual insights into total revenue, order distribution by status, and top-ordered items.
 
 <div align="center">
-  <img src="./screenshots/admin_sales_v2.png" width="800" alt="Sales Analytics" />
+  <img src="./screenshots/Screenshot (45).png" width="800" alt="Sales Analytics" />
 </div>
 
 ---
