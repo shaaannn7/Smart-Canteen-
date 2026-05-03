@@ -1,284 +1,396 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import Card from "@/components/Card";
+import Button from "@/components/Button";
+import { useToast } from "@/components/ToastProvider";
+import { useSocket } from "@/components/SocketProvider";
+import { API_ENDPOINTS, fetchApi } from "@/lib/api";
 
 export default function MenuPage() {
   // --- STATE MANAGEMENT ---
-  const [loading, setLoading] = useState(true);   // Controls skeleton loader visibility
-  const [items, setItems] = useState([]);         // Stores food menu from backend
-  const [cart, setCart] = useState({});           // Tracks item quantities added to cart
-  const [toast, setToast] = useState(null);       // Controls the popup notification
-  const [table, setTable] = useState('Unknown');  // Stores the table number from landing page
-  const [activeCategory, setActiveCategory] = useState('All'); // Current filter category
-  const [searchQuery, setSearchQuery] = useState(''); // Search bar text
-  const [selectedItem, setSelectedItem] = useState(null); // Item detail popup
+  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState([]);
+  const [cart, setCart] = useState({});
+  const [table, setTable] = useState('Unknown');
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedItem, setSelectedItem] = useState(null);
   const [kitchenStatus, setKitchenStatus] = useState('Normal');
+  const router = useRouter();
+  const showToast = useToast();
+  const socket = useSocket();
 
-  const categories = ['All', 'Meals', 'Fast Food', 'Healthy', 'Snacks', 'Drinks'];
+  const categories = ['All', 'Meals', 'Fast Food', 'Healthy', 'Snacks', 'Drinks', 'Combo Meals'];
+
+  // Fetch status and items logic
+  const fetchMenu = async () => {
+    try {
+      const data = await fetchApi(API_ENDPOINTS.MENU);
+      const formattedItems = data.map(item => ({
+        id: item.id,
+        title: item.name,
+        subtitle: item.category,
+        price: `₹${item.price.toFixed(2)}`,
+        rawPrice: item.price,
+        rating: item.rating || 4.5,
+        time: item.prepTime || '10-15 min',
+        category: item.category,
+        image: item.image_url || null,
+        inStock: item.in_stock === 1,
+        isFlashSale: item.is_flash_sale,
+        salePrice: item.flash_sale_price ? `₹${item.flash_sale_price.toFixed(2)}` : null,
+        rawSalePrice: item.flash_sale_price,
+        dietary: item.tags || []
+      }));
+      setItems(formattedItems);
+    } catch (error) { 
+      console.error("Error fetching menu:", error); 
+    } finally { 
+      setLoading(false); 
+    }
+  };
+
+  const fetchStatus = async () => {
+    try {
+      const data = await fetchApi(API_ENDPOINTS.STATUS);
+      setKitchenStatus(data.kitchen_status);
+    } catch (err) { 
+      console.error("Error fetching kitchen status:", err); 
+    }
+  };
 
   useEffect(() => {
-    // Get table from local storage that was saved in landing page
     setTable(localStorage.getItem('tableNumber') || 'Unknown');
-
-    // Fetch live menu items from the Express backend
-    const fetchMenu = async () => {
-      try {
-        const response = await fetch('http://localhost:3005/api/menu');
-        if (!response.ok) throw new Error('Failed to fetch');
-        
-        const data = await response.json();
-        
-        // Map the backend SQLite structure to our frontend UI structure
-        const formattedItems = data.map(item => ({
-          id: item.id,
-          title: item.name,
-          subtitle: item.category,
-          price: `₹${item.price.toFixed(2)}`,
-          rating: '4.5',
-          time: '10-15 min',
-          category: item.category,
-          image: item.image_url || null,
-          inStock: item.in_stock === 1,
-          isFlashSale: item.is_flash_sale,
-          salePrice: item.flash_sale_price ? `₹${item.flash_sale_price.toFixed(2)}` : null,
-          dietary: item.category === 'Healthy' ? ['Vegan', 'High Protein'] : 
-                   item.name.toLowerCase().includes('juice') ? ['Natural'] : 
-                   item.name.toLowerCase().includes('burger') ? ['Cheat Day'] : []
-        }));
-
-        setItems(formattedItems);
-      } catch (error) {
-        console.error("Error fetching menu:", error);
-        // Fallback or error state could be handled here
-      } finally {
-        setLoading(false);
-      }
-    };
-
+    const savedCart = JSON.parse(localStorage.getItem('cart') || '{}');
+    setCart(savedCart);
     fetchMenu();
-    
-    // Fetch kitchen status
-    const fetchStatus = async () => {
-      try {
-        const res = await fetch('http://localhost:3005/api/status');
-        if (res.ok) {
-          const data = await res.json();
-          setKitchenStatus(data.kitchen_status);
-        }
-      } catch (err) { console.error(err); }
-    };
     fetchStatus();
   }, []);
 
-  // --- INTERACTION HANDLERS ---
+  // WebSocket Listeners for real-time menu/status
+  useEffect(() => {
+    if (!socket) return;
 
-  // Adds an item to the local cart state and persists it to localStorage
-  const addToCart = (item) => {
-    setCart(prev => ({ ...prev, [item.id]: (prev[item.id] || 0) + 1 }));
-    
-    // Save to local storage so the data is available on the Cart page
-    const currentCart = JSON.parse(localStorage.getItem('cart') || '{}');
-    currentCart[item.id] = (currentCart[item.id] || 0) + 1;
-    localStorage.setItem('cart', JSON.stringify(currentCart));
+    const handleMenuUpdate = () => fetchMenu();
+    const handleStatusUpdate = (data) => {
+      if (data.kitchen_status) setKitchenStatus(data.kitchen_status);
+    };
+
+    socket.on('menu_updated', handleMenuUpdate);
+    socket.on('menu_item_added', handleMenuUpdate);
+    socket.on('menu_item_removed', handleMenuUpdate);
+    socket.on('status_updated', handleStatusUpdate);
+
+    return () => {
+      socket.off('menu_updated', handleMenuUpdate);
+      socket.off('menu_item_added', handleMenuUpdate);
+      socket.off('menu_item_removed', handleMenuUpdate);
+      socket.off('status_updated', handleStatusUpdate);
+    };
+  }, [socket]);
+
+  const addToCart = useCallback((item) => {
+    setCart(prev => {
+      const newCart = { ...prev, [item.id]: (prev[item.id] || 0) + 1 };
+      localStorage.setItem('cart', JSON.stringify(newCart));
+      return newCart;
+    });
     localStorage.setItem('menuItems', JSON.stringify(items));
-    
-    showToast(`Added ${item.title} to cart`);
-  };
-
-  // Triggers the temporary toast notification at the bottom
-  const showToast = (message) => {
-    setToast(message);
-    setTimeout(() => setToast(null), 2000);
-  };
+    showToast({ type: 'success', message: `${item.title} added to cart` });
+  }, [items, showToast]);
 
   const filteredItems = items
     .filter(item => activeCategory === 'All' || item.category === activeCategory)
     .filter(item => item.title.toLowerCase().includes(searchQuery.toLowerCase()));
 
+  const cartItemsCount = Object.values(cart).reduce((a, b) => a + b, 0);
+  const cartTotal = Object.entries(cart).reduce((sum, [id, qty]) => {
+    const item = items.find(i => i.id.toString() === id.toString());
+    if (!item) return sum;
+    const price = item.isFlashSale ? item.rawSalePrice : item.rawPrice;
+    return sum + (price * qty);
+  }, 0);
+
   return (
-    <div className="min-h-screen pb-28 bg-background relative">
+    <div className="min-h-screen pb-44 bg-background relative animate-fade-in overflow-x-hidden">
       <Navbar />
 
       {kitchenStatus === 'Busy' && (
-        <div className="bg-red-500 text-white px-4 py-2 text-center text-xs font-bold animate-pulse z-50">
-          ⚠️ KITCHEN IS CURRENTLY BUSY - Prep times may be 15-20 mins longer
+        <div className="fixed top-24 inset-x-6 z-[45] max-w-lg mx-auto">
+          <motion.div 
+            initial={{ y: -50, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            className="glass-vibrant text-primary px-6 py-4 rounded-[2rem] text-center text-[10px] font-black uppercase tracking-[0.3em] shadow-2xl border border-primary/20"
+          >
+            <span className="flex items-center justify-center gap-3">
+              <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
+              Kitchen Busy • High Demand Mode
+            </span>
+          </motion.div>
         </div>
       )}
 
-      <main className="max-w-5xl mx-auto px-4 pt-4">
-        <div className="sticky top-[72px] z-30 bg-background/95 backdrop-blur-md pt-2 pb-4 -mx-4 px-4 border-b border-border/50">
-          <div className="mb-4 flex justify-between items-end">
-            <div>
-              <h1 className="text-2xl font-bold text-main tracking-tight">Smart Canteen</h1>
-              <p className="text-sm text-muted mt-0.5">Table Number: <span className="text-primary font-bold">{table}</span></p>
+      <main className="max-w-6xl mx-auto px-8 pt-36">
+        {/* ─── Premium Hero Section ─── */}
+        <section className="mb-20">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="relative h-[400px] rounded-[4rem] overflow-hidden bg-black group"
+          >
+            <Image 
+              src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2000&auto=format&fit=crop" 
+              alt="Hero Food" 
+              fill 
+              className="object-cover opacity-60 transition-transform duration-[10s] group-hover:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+            <div className="absolute inset-0 p-16 flex flex-col justify-end">
+              <motion.div
+                initial={{ y: 40, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.3 }}
+              >
+                <span className="glass-vibrant px-5 py-2 rounded-full text-[10px] font-black text-white uppercase tracking-[0.4em] mb-6 inline-block border border-white/20">Chef's Choice</span>
+                <h2 className="text-7xl font-black text-white tracking-tighter leading-[0.85] italic mb-6">Flavor<br />Revolution</h2>
+                <p className="text-white/60 text-lg font-bold max-w-md leading-tight">Experience campus dining redefined. Fresh ingredients, lightning speed.</p>
+              </motion.div>
+            </div>
+          </motion.div>
+        </section>
+
+        {/* ─── Search & Discovery ─── */}
+        <div className="flex flex-col gap-12 mb-16">
+          <div className="flex flex-col md:flex-row justify-between items-end gap-8">
+            <div className="max-w-xl">
+              <p className="text-[11px] font-black text-primary uppercase tracking-[0.4em] mb-4">Discovery</p>
+              <h1 className="text-6xl font-black text-text-main tracking-tighter leading-none italic">The Menu.</h1>
+            </div>
+            
+            {/* Contextual Search */}
+            <div className="w-full md:w-[400px] relative group">
+              <div className="absolute inset-y-0 left-8 flex items-center pointer-events-none text-text-muted/30 group-focus-within:text-primary transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input 
+                type="text" 
+                placeholder="Craving something specific?"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-secondary/50 border-2 border-transparent rounded-[2rem] py-6 pl-16 pr-8 text-sm font-black text-text-main placeholder:text-text-muted/30 outline-none focus:bg-surface focus:border-primary/20 transition-all shadow-soft"
+              />
             </div>
           </div>
 
-          {/* Search Bar */}
-          <div className="bg-surface rounded-xl border border-border p-3 flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-muted flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input 
-              type="text" 
-              placeholder="Search for food..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-transparent border-none outline-none w-full text-sm font-medium placeholder:text-muted text-main"
-            />
-            {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="text-muted hover:text-main">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            )}
+          {/* ─── Elevated Category Navigation ─── */}
+          <div className="flex gap-5 overflow-x-auto pb-8 scrollbar-hide px-4 -mx-4">
+            {categories.map((cat, idx) => (
+              <motion.button 
+                key={cat}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ 
+                  type: "spring", 
+                  stiffness: 260, 
+                  damping: 20, 
+                  delay: idx * 0.05 
+                }}
+                whileHover={{ y: -6, scale: 1.05 }}
+                whileTap={{ scale: 0.92 }}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-10 py-4.5 rounded-[1.8rem] font-black text-[11px] uppercase tracking-[0.3em] whitespace-nowrap transition-all duration-500 shadow-sm border-2 ${
+                  activeCategory === cat 
+                  ? 'bg-text-main text-background border-text-main shadow-2xl shadow-black/20 scale-110' 
+                  : 'bg-surface text-text-muted border-transparent hover:border-border hover:text-text-main'
+                }`}
+              >
+                {cat}
+              </motion.button>
+            ))}
           </div>
         </div>
 
-        {/* Category Tabs */}
-        <div className="flex gap-2 my-6 overflow-x-auto pb-2 scrollbar-hide">
-          {categories.map(cat => (
-            <button 
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-1.5 rounded-full font-medium text-sm whitespace-nowrap transition-all duration-200 ${activeCategory === cat ? 'bg-main text-surface' : 'bg-surface text-muted border border-border hover:bg-secondary'}`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* ─── Dynamic Grid System ─── */}
+        <motion.div 
+          layout
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12"
+        >
           {loading ? (
-            // Skeleton Loader
-            [1, 2, 3].map((i) => (
-              <div key={i} className="bg-surface rounded-2xl border border-border overflow-hidden animate-shimmer">
-                <div className="w-full h-40 bg-secondary"></div>
-                <div className="p-4">
-                  <div className="w-2/3 h-4 bg-secondary rounded mb-2"></div>
-                  <div className="w-1/3 h-3 bg-secondary rounded"></div>
+            [1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="bg-surface rounded-[3.5rem] border border-border/40 overflow-hidden">
+                <div className="w-full h-72 bg-secondary animate-pulse" />
+                <div className="p-10 space-y-6">
+                  <div className="w-2/3 h-6 bg-secondary animate-pulse rounded-lg" />
+                  <div className="w-1/2 h-4 bg-secondary animate-pulse rounded-md" />
+                  <div className="flex justify-between items-center pt-6">
+                    <div className="w-24 h-8 bg-secondary animate-pulse rounded-lg" />
+                    <div className="w-14 h-14 bg-secondary animate-pulse rounded-2xl" />
+                  </div>
                 </div>
               </div>
             ))
           ) : (
-            filteredItems.map((item) => (
-              <motion.div 
-                key={item.id}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "50px" }}
-                variants={{
-                  hidden: { opacity: 0, y: 10 },
-                  visible: { 
-                    opacity: 1, 
-                    y: 0, 
-                    transition: { duration: 0.3, ease: "easeOut" } 
-                  }
-                }}
-                className="relative"
-              >
-                {/* Out of Stock Overlay */}
-                {!item.inStock && (
-                  <div className="absolute inset-0 z-10 bg-background/70 rounded-2xl flex items-center justify-center backdrop-blur-[2px]">
-                    <span className="bg-surface border border-border text-muted text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">Out of Stock</span>
+            <AnimatePresence mode="popLayout">
+              {filteredItems.map((item, idx) => (
+                <motion.div 
+                  key={item.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.9, y: 40 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.9, y: 40 }}
+                  transition={{ 
+                    type: "spring", 
+                    stiffness: 260, 
+                    damping: 25,
+                    delay: idx * 0.03
+                  }}
+                  className="relative"
+                >
+                  {!item.inStock && (
+                    <div className="absolute inset-0 z-10 glass rounded-[3.5rem] flex items-center justify-center backdrop-blur-[3px] border-4 border-transparent">
+                      <span className="text-[11px] font-black uppercase tracking-[0.4em] text-text-main/40 bg-white/80 px-8 py-3 rounded-2xl shadow-xl">Temporarily Out</span>
+                    </div>
+                  )}
+                  <div onClick={() => setSelectedItem(item)}>
+                    <Card 
+                      {...item} 
+                      price={item.isFlashSale ? item.salePrice : item.price}
+                      oldPrice={item.isFlashSale ? item.price : null}
+                      onAdd={item.inStock ? () => addToCart(item) : null}
+                      quantity={cart[item.id] || 0}
+                    />
                   </div>
-                )}
-                {/* Flash Sale Badge */}
-                {item.isFlashSale && (
-                  <div className="absolute top-3 left-3 z-20 bg-amber-500 text-white text-[10px] font-black px-2 py-1 rounded-lg shadow-lg animate-bounce">
-                    ⚡ FLASH SALE
-                  </div>
-                )}
-                <div onClick={() => setSelectedItem(item)} className="cursor-pointer">
-                  <Card 
-                    {...item} 
-                    price={item.isFlashSale ? item.salePrice : item.price}
-                    oldPrice={item.isFlashSale ? item.price : null}
-                    onAdd={item.inStock ? () => addToCart(item) : null}
-                    quantity={cart[item.id] || 0}
-                  />
-                </div>
-              </motion.div>
-            ))
+                </motion.div>
+              ))}
+            </AnimatePresence>
           )}
-          {!loading && filteredItems.length === 0 && (
-            <div className="text-center py-10 text-muted text-sm col-span-full">
-              {searchQuery ? `No results for "${searchQuery}"` : 'No items found in this category.'}
-            </div>
-          )}
-        </div>
+        </motion.div>
       </main>
 
-      {/* Toast Notification */}
-      <div className={`fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-primary text-white px-6 py-3 rounded-full shadow-2xl transition-all duration-300 z-50 flex items-center gap-2 ${toast ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'}`}>
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-white flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-        </svg>
-        <span className="font-semibold text-sm whitespace-nowrap">{toast}</span>
-      </div>
-
-      <BottomNav cartCount={Object.values(cart).reduce((a,b)=>a+b,0)} />
-
-      {/* Item Detail Popup */}
-      {selectedItem && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center" onClick={() => setSelectedItem(null)}>
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-          <motion.div
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg bg-surface rounded-t-3xl shadow-2xl overflow-hidden z-10"
+      {/* Floating Cart Bar (CTA) */}
+      <AnimatePresence>
+        {cartItemsCount > 0 && (
+          <motion.div 
+            initial={{ y: 120, opacity: 0, scale: 0.9 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 120, opacity: 0, scale: 0.9 }}
+            transition={{ type: "spring", stiffness: 260, damping: 25 }}
+            className="fixed bottom-28 inset-x-6 z-40 max-w-lg mx-auto"
           >
-            {/* Item Image */}
-            <div className="w-full h-56 bg-secondary relative">
-              {selectedItem.image && <img src={selectedItem.image} alt={selectedItem.title} className="w-full h-full object-cover" />}
-              <button onClick={() => setSelectedItem(null)} className="absolute top-4 right-4 w-9 h-9 bg-surface/90 backdrop-blur-md rounded-full flex items-center justify-center shadow-md">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-main" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-              {!selectedItem.inStock && (
-                <div className="absolute inset-0 bg-background/60 flex items-center justify-center">
-                  <span className="bg-surface text-muted font-bold px-4 py-2 rounded-full text-sm border border-border">Out of Stock</span>
-                </div>
-              )}
-            </div>
-            {/* Item Info */}
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-2">
+            <div 
+              onClick={() => router.push('/cart')}
+              className="bg-text-main text-background p-6 rounded-[2.5rem] shadow-[0_25px_50px_rgba(0,0,0,0.2)] flex items-center justify-between cursor-pointer group active:scale-[0.97] transition-all"
+            >
+              <div className="flex items-center gap-6">
+                <motion.div 
+                  initial={{ scale: 0.8 }}
+                  animate={{ scale: 1 }}
+                  key={cartItemsCount}
+                  className="w-14 h-14 bg-background/10 rounded-2xl flex items-center justify-center font-black text-lg"
+                >
+                  {cartItemsCount}
+                </motion.div>
                 <div>
-                  <h2 className="text-xl font-bold text-main">{selectedItem.title}</h2>
-                  <p className="text-sm text-muted mt-0.5">{selectedItem.subtitle}</p>
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-50 leading-none mb-1.5">Total Balance</p>
+                  <p className="text-2xl font-black tracking-tighter italic">₹{cartTotal.toFixed(2)}</p>
                 </div>
-                <span className="text-xl font-black text-primary">{selectedItem.price}</span>
               </div>
-              <div className="flex items-center gap-3 text-sm text-muted mb-6">
-                <span className="flex items-center gap-1"><span className="text-yellow-500">★</span> {selectedItem.rating || '4.5'}</span>
-                <span>•</span>
-                <span>⏱ {selectedItem.time || '10-15 min'}</span>
+              <div className="flex items-center gap-4 bg-background/10 px-6 py-3 rounded-2xl border border-white/10 group-hover:bg-background/20 transition-all">
+                <span className="font-black text-[10px] uppercase tracking-[0.2em]">Review Cart</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
               </div>
-              <button
-                onClick={() => { if(selectedItem.inStock) { addToCart(selectedItem); setSelectedItem(null); } }}
-                disabled={!selectedItem.inStock}
-                className={`w-full py-4 rounded-2xl font-bold text-base transition-all ${
-                  selectedItem.inStock 
-                    ? 'bg-primary text-white hover:brightness-110 active:scale-95 shadow-lg shadow-primary/20' 
-                    : 'bg-secondary text-muted cursor-not-allowed'
-                }`}
-              >
-                {selectedItem.inStock ? `Add to Cart — ${selectedItem.price}` : 'Currently Unavailable'}
-              </button>
             </div>
           </motion.div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
+
+      <BottomNav cartCount={cartItemsCount} />
+
+      {/* Item Detail Popup (iOS Style Sheet) */}
+      <AnimatePresence>
+        {selectedItem && (
+          <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center p-0 sm:p-8" onClick={() => setSelectedItem(null)}>
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-text-main/30 backdrop-blur-md" 
+            />
+            <motion.div
+              initial={{ y: "100%", opacity: 0.5 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: "100%", opacity: 0.5 }}
+              transition={{ type: "spring", damping: 28, stiffness: 220, mass: 0.8 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-2xl bg-surface rounded-t-[3.5rem] sm:rounded-[4rem] shadow-2xl overflow-hidden z-10"
+            >
+              <div className="w-full h-[400px] bg-secondary relative group">
+                {selectedItem.image ? (
+                  <img src={selectedItem.image} alt={selectedItem.title} className="w-full h-full object-cover transition-transform duration-[2s] group-hover:scale-110" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-text-muted/40 text-[10px] font-black uppercase tracking-[0.2em]">No Image</div>
+                )}
+                
+                {/* Close handle for mobile */}
+                <div className="absolute top-4 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-white/30 rounded-full sm:hidden" />
+                
+                <motion.button 
+                  whileHover={{ scale: 1.1, rotate: 90 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => setSelectedItem(null)} 
+                  className="absolute top-8 right-8 w-14 h-14 glass rounded-[1.5rem] flex items-center justify-center shadow-xl text-text-main hover:bg-white transition-all z-20 border border-white/20"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </motion.button>
+              </div>
+
+              <div className="p-12">
+                <div className="flex justify-between items-start mb-10">
+                  <div>
+                    <h2 className="text-4xl font-black text-text-main tracking-tighter leading-none">{selectedItem.title}</h2>
+                    <p className="text-[11px] font-black text-text-muted uppercase tracking-[0.3em] mt-4 opacity-60">{selectedItem.subtitle}</p>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-4xl font-black text-primary tracking-tighter italic">
+                      {selectedItem.isFlashSale ? selectedItem.salePrice : selectedItem.price}
+                    </span>
+                    {selectedItem.isFlashSale && (
+                      <p className="text-sm font-bold text-text-muted line-through opacity-30 mt-1">{selectedItem.price}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-6 text-[10px] font-black text-text-muted uppercase tracking-[0.2em] mb-12 bg-secondary/50 px-6 py-4 rounded-2xl w-fit border border-border/50">
+                  <span className="flex items-center gap-2.5"><span className="text-primary text-base">★</span> {selectedItem.rating || '4.5'}</span>
+                  <span className="w-2 h-2 bg-border rounded-full" />
+                  <span className="flex items-center gap-2.5">⏱ {selectedItem.time || '12 min'}</span>
+                </div>
+
+                <Button
+                  onClick={() => { if(selectedItem.inStock) { addToCart(selectedItem); setSelectedItem(null); } }}
+                  disabled={!selectedItem.inStock}
+                  variant="primary"
+                  className="w-full py-6 text-lg shadow-2xl active:scale-[0.98] transition-all"
+                >
+                  {selectedItem.inStock ? `Add to Order` : 'Sold Out'}
+                </Button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

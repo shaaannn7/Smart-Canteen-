@@ -1,6 +1,8 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import Preloader from "@/components/Preloader";
+import Script from "next/script";
+import ThemeAnimationWrapper from "@/components/ThemeAnimationWrapper";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -8,15 +10,17 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Foodie UI System",
-  description: "Modern mobile-first UI design system",
+  title: "Smart Canteen",
+  description: "Experience the future of campus dining",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${inter.variable} antialiased scroll-smooth`} suppressHydrationWarning>
       <head>
-        <script
+        <Script
+          id="theme-init"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {
@@ -31,8 +35,11 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="min-h-screen bg-background text-main font-sans overflow-x-hidden relative transition-colors duration-300">
-        <Preloader />
-        {children}
+        <ThemeAnimationWrapper>
+          <Preloader />
+          {children}
+        </ThemeAnimationWrapper>
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
       </body>
     </html>
   );

@@ -1,115 +1,64 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useToast } from "@/components/ToastProvider";
+import { useSocket } from "@/components/SocketProvider";
+import { API_ENDPOINTS } from "@/lib/api";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import Button from "@/components/Button";
 
-const ADMIN_PASSWORD = "canteen123"; // Change this to your password
+const AdminAnalytics = dynamic(() => import("@/components/AdminAnalytics"), {
+  ssr: false,
+  loading: () => <div className="w-full h-[600px] bg-secondary/20 rounded-[2rem] animate-pulse flex items-center justify-center font-bold text-text-muted">Loading Analytics...</div>
+});
+
+const ADMIN_PASSWORD = "canteen123";
 
 export default function AdminDashboard() {
-  // --- AUTH ---
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [passwordInput, setPasswordInput] = useState("");
-  const [loginError, setLoginError] = useState("");
-
-  // --- STATE ---
+  const [password, setPassword] = useState("");
+  const [activeTab, setActiveTab] = useState("Orders");
   const [orders, setOrders] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
   const [filter, setFilter] = useState("All");
+  const [kitchenStatus, setKitchenStatus] = useState("Normal");
   const [isMenuModalOpen, setIsMenuModalOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("Orders");
-  const [newMenuItem, setNewMenuItem] = useState({ name: "", price: "", category: "Meals", image: null });
-  const [currentTime, setCurrentTime] = useState("");
+  const [editingItem, setEditingItem] = useState(null);
   const [isRemoving, setIsRemoving] = useState(null);
-  const [editingItem, setEditingItem] = useState(null); // Item being edited
-  const [togglingStock, setTogglingStock] = useState(null);
-  const [kitchenStatus, setKitchenStatus] = useState('Normal');
-  const prevOrderCount = useRef(0);
-  const audioRef = useRef(null);
-
-  // --- CHECK SESSION ---
-  useEffect(() => {
-    if (sessionStorage.getItem("adminLoggedIn") === "true") setIsLoggedIn(true);
-  }, []);
-
-  const handleLogin = (e) => {
-    e.preventDefault();
-    if (passwordInput === ADMIN_PASSWORD) {
-      sessionStorage.setItem("adminLoggedIn", "true");
-      setIsLoggedIn(true);
-      setLoginError("");
-    } else {
-      setLoginError("Incorrect password. Try again.");
-    }
-  };
-
-  const handleLogout = () => {
-    sessionStorage.removeItem("adminLoggedIn");
-    setIsLoggedIn(false);
-  };
-
-  // --- DATA FETCHING ---
-  useEffect(() => {
-    if (!isLoggedIn) return;
-    fetchOrders();
-    fetchMenu();
-    fetchStatus();
-    const orderInterval = setInterval(fetchOrders, 15000);
-    setCurrentTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-    const timer = setInterval(() => {
-      setCurrentTime(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-    }, 60000);
-    return () => { clearInterval(timer); clearInterval(orderInterval); };
-  }, [isLoggedIn]);
+  const [newMenuItem, setNewMenuItem] = useState({ name: "", price: "", category: "Meals", image: null });
+  const showToast = useToast();
+  const socket = useSocket();
 
   const fetchOrders = async () => {
     try {
-      const res = await fetch("http://localhost:3005/api/orders");
+      const res = await fetch(API_ENDPOINTS.ORDERS);
       if (res.ok) {
         const data = await res.json();
-        const formatted = data.map((o) => ({
+        const formatted = data.map(o => ({
           id: o.id,
-          table: o.table_number,
-          items: o.items.map((i) => ({ qty: i.quantity, name: i.name })),
+          table_number: o.table_number,
           total: `₹${o.total_price.toFixed(2)}`,
-          method: o.payment_method,
           status: o.order_status,
-          time: new Date(o.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        }));
-        // Play sound if new orders arrived
-        if (prevOrderCount.current > 0 && formatted.length > prevOrderCount.current) {
-          playNotificationSound();
-        }
-        prevOrderCount.current = formatted.length;
+          items: o.items,
+          time: new Date(o.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        })).reverse();
         setOrders(formatted);
       }
     } catch (err) { console.error(err); }
   };
 
-  const playNotificationSound = () => {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const oscillator = ctx.createOscillator();
-      const gain = ctx.createGain();
-      oscillator.connect(gain);
-      gain.connect(ctx.destination);
-      oscillator.frequency.setValueAtTime(880, ctx.currentTime);
-      oscillator.frequency.setValueAtTime(660, ctx.currentTime + 0.1);
-      gain.gain.setValueAtTime(0.3, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-      oscillator.start(ctx.currentTime);
-      oscillator.stop(ctx.currentTime + 0.5);
-    } catch (e) {}
-  };
-
   const fetchMenu = async () => {
     try {
-      const res = await fetch("http://localhost:3005/api/menu");
+      const res = await fetch(API_ENDPOINTS.MENU);
       if (res.ok) setMenuItems(await res.json());
     } catch (err) { console.error(err); }
   };
 
   const fetchStatus = async () => {
     try {
-      const res = await fetch("http://localhost:3005/api/status");
+      const res = await fetch(API_ENDPOINTS.STATUS);
       if (res.ok) {
         const data = await res.json();
         setKitchenStatus(data.kitchen_status);
@@ -117,51 +66,60 @@ export default function AdminDashboard() {
     } catch (err) { console.error(err); }
   };
 
-  const toggleKitchenStatus = async () => {
-    const newStatus = kitchenStatus === 'Normal' ? 'Busy' : 'Normal';
+  useEffect(() => {
+    if (isLoggedIn) {
+      fetchOrders();
+      fetchMenu();
+      fetchStatus();
+    }
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!socket || !isLoggedIn) return;
+    socket.on('new_order', () => {
+      showToast({ type: 'info', message: 'New order received!' });
+      fetchOrders();
+    });
+    socket.on('order_updated', fetchOrders);
+    socket.on('kitchen_status_updated', (data) => setKitchenStatus(data.kitchen_status));
+    return () => {
+      socket.off('new_order');
+      socket.off('order_updated');
+      socket.off('kitchen_status_updated');
+    };
+  }, [socket, isLoggedIn]);
+
+  const handleUpdateStatus = async (id, status) => {
     try {
-      const res = await fetch("http://localhost:3005/api/status", {
+      const res = await fetch(`${API_ENDPOINTS.ORDERS}/${id}/status`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
+        body: JSON.stringify({ order_status: status }),
       });
-      if (res.ok) setKitchenStatus(newStatus);
+      if (res.ok) {
+        fetchOrders();
+        showToast({ type: 'success', message: `Order marked as ${status}` });
+      }
     } catch (err) { console.error(err); }
   };
 
-  const updateStatus = async (id, newStatus) => {
+  const handleUpdateKitchenStatus = async (status) => {
     try {
-      const res = await fetch(`http://localhost:3005/api/orders/${id}/status`, {
+      const res = await fetch(API_ENDPOINTS.STATUS, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order_status: newStatus }),
+        body: JSON.stringify({ status }),
       });
-      if (res.ok) setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: newStatus } : o)));
+      if (res.ok) setKitchenStatus(status);
     } catch (err) { console.error(err); }
   };
 
   const toggleStock = async (item) => {
-    setTogglingStock(item.id);
     try {
-      const res = await fetch(`http://localhost:3005/api/menu/${item.id}/stock`, {
+      const res = await fetch(`${API_ENDPOINTS.MENU}/${item.id}/stock`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ in_stock: item.in_stock === 1 ? 0 : 1 }),
-      });
-      if (res.ok) fetchMenu();
-    } catch (err) { console.error(err); }
-    finally { setTogglingStock(null); }
-  };
-
-  const toggleFlashSale = async (item) => {
-    const isCurrentlyOnSale = item.is_flash_sale;
-    const salePrice = isCurrentlyOnSale ? null : Math.floor(item.price * 0.7); // 30% off
-    
-    try {
-      const res = await fetch(`http://localhost:3005/api/menu/${item.id}/flash-sale`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ is_flash_sale: !isCurrentlyOnSale, flash_sale_price: salePrice }),
+        body: JSON.stringify({ in_stock: item.in_stock ? 0 : 1 }),
       });
       if (res.ok) fetchMenu();
     } catch (err) { console.error(err); }
@@ -175,40 +133,40 @@ export default function AdminDashboard() {
       formData.append("price", parseFloat(newMenuItem.price));
       formData.append("category", newMenuItem.category);
       if (newMenuItem.image) formData.append("image", newMenuItem.image);
-      const res = await fetch("http://localhost:3005/api/menu", { method: "POST", body: formData });
+      const res = await fetch(API_ENDPOINTS.MENU, { method: "POST", body: formData });
       if (res.ok) {
         setIsMenuModalOpen(false);
         setNewMenuItem({ name: "", price: "", category: "Meals", image: null });
         fetchMenu();
-      } else alert("Failed to add menu item.");
-    } catch (err) { alert("Error adding menu item."); }
+        showToast({ type: 'success', message: 'Menu item added successfully' });
+      } else showToast({ type: 'error', message: 'Failed to add menu item' });
+    } catch (err) { showToast({ type: 'error', message: 'Error adding menu item' }); }
   };
 
   const handleEditMenuItem = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`http://localhost:3005/api/menu/${editingItem.id}`, {
+      const res = await fetch(`${API_ENDPOINTS.MENU}/${editingItem.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: editingItem.name, price: parseFloat(editingItem.price), category: editingItem.category }),
       });
-      if (res.ok) { setEditingItem(null); fetchMenu(); }
-      else alert("Failed to update item.");
-    } catch (err) { alert("Error updating item."); }
+      if (res.ok) { setEditingItem(null); fetchMenu(); showToast({ type: 'success', message: 'Item updated' }); }
+      else showToast({ type: 'error', message: 'Failed to update item' });
+    } catch (err) { showToast({ type: 'error', message: 'Error updating item' }); }
   };
 
   const handleRemoveMenuItem = async (id) => {
     if (!window.confirm("Remove this item?")) return;
     setIsRemoving(id);
     try {
-      const res = await fetch(`http://localhost:3005/api/menu/${id}`, { method: "DELETE" });
-      if (res.ok) setMenuItems((prev) => prev.filter((i) => i.id !== id));
-      else alert("Failed to remove item.");
-    } catch (err) { alert("Error removing item."); }
+      const res = await fetch(`${API_ENDPOINTS.MENU}/${id}`, { method: "DELETE" });
+      if (res.ok) { setMenuItems((prev) => prev.filter((i) => i.id !== id)); showToast({ type: 'success', message: 'Item removed' }); }
+      else showToast({ type: 'error', message: 'Failed to remove item' });
+    } catch (err) { showToast({ type: 'error', message: 'Error removing item' }); }
     finally { setIsRemoving(null); }
   };
 
-  // --- DERIVED DATA ---
   const filteredOrders = filter === "All" ? orders : orders.filter((o) => o.status === filter);
   const pendingCount = orders.filter((o) => o.status === "Pending").length;
   const totalRevenue = orders.reduce((sum, o) => sum + parseFloat(o.total.replace("₹", "")), 0);
@@ -216,284 +174,249 @@ export default function AdminDashboard() {
   orders.forEach((o) => o.items.forEach((i) => { itemFrequency[i.name] = (itemFrequency[i.name] || 0) + i.qty; }));
   const topItems = Object.entries(itemFrequency).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
-  const statusColors = (s) => ({ Pending: "bg-amber-50 text-amber-700 border-amber-200", Preparing: "bg-blue-50 text-blue-700 border-blue-200", Ready: "bg-green-50 text-green-700 border-green-200" }[s] || "bg-gray-100 text-gray-600 border-gray-200");
+  const hourlyRevenue = Array.from({ length: 24 }, (_, i) => ({
+    hour: `${i}:00`,
+    orders: 0,
+    revenue: 0
+  }));
 
-  // ======================== LOGIN SCREEN ========================
+  orders.forEach(o => {
+    const hour = new Date(o.created_at || Date.now()).getHours();
+    hourlyRevenue[hour].orders += 1;
+    hourlyRevenue[hour].revenue += parseFloat(o.total.replace("₹", ""));
+  });
+
+  const peakHoursData = hourlyRevenue.filter(h => h.orders > 0);
+
+  const categoryTotals = {};
+  menuItems.forEach(item => {
+    categoryTotals[item.category] = (categoryTotals[item.category] || 0) + 1;
+  });
+  const categoryData = Object.entries(categoryTotals).map(([name, value]) => ({ name, value }));
+
+  const COLORS = ['#ff5722', '#ff7043', '#ff8a65', '#ffab91', '#ffccbc'];
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'Pending': return 'text-amber-500 bg-amber-500/5 border-amber-500/20';
+      case 'Preparing': return 'text-blue-500 bg-blue-500/5 border-blue-500/20';
+      case 'Ready': return 'text-green-500 bg-green-500/5 border-green-500/20';
+      case 'Completed': return 'text-text-muted bg-secondary border-border/50';
+      default: return 'text-text-muted';
+    }
+  };
+
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <div className="bg-surface border border-border rounded-3xl p-8 w-full max-w-sm shadow-xl">
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">🔐</div>
-            <h1 className="text-2xl font-black text-main">Admin Login</h1>
-            <p className="text-muted text-sm mt-1">Kitchen Dashboard Access</p>
-          </div>
-          <form onSubmit={handleLogin} className="flex flex-col gap-4">
-            <input
-              type="password"
-              placeholder="Enter password"
-              value={passwordInput}
-              onChange={(e) => setPasswordInput(e.target.value)}
-              className="w-full bg-secondary border border-border rounded-xl px-4 py-3 outline-none focus:border-primary text-main font-medium"
-            />
-            {loginError && <p className="text-red-500 text-sm font-medium">{loginError}</p>}
-            <button type="submit" className="w-full bg-primary text-white font-bold rounded-xl py-3 hover:brightness-110 active:scale-95 transition-all">
-              Login
-            </button>
-          </form>
-          <p className="text-center text-muted text-xs mt-4">Default password: <span className="font-bold text-main">canteen123</span></p>
-        </div>
+      <div className="min-h-screen bg-background flex items-center justify-center p-8">
+        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-surface p-12 rounded-[3rem] border border-border/40 shadow-2xl w-full max-w-md text-center">
+          <div className="w-24 h-24 bg-text-main rounded-[2rem] flex items-center justify-center text-background text-4xl mb-10 mx-auto italic shadow-xl">K</div>
+          <h2 className="text-4xl font-black text-text-main tracking-tighter italic mb-4">Command Center.</h2>
+          <p className="text-text-muted text-[11px] font-black uppercase tracking-[0.4em] mb-12 opacity-40">Staff Authentication Required</p>
+          <input type="password" placeholder="Enter security key" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-secondary border-2 border-transparent rounded-2xl px-8 py-5 mb-6 outline-none focus:border-primary/30 text-center font-black tracking-[0.5em] transition-all" />
+          <Button onClick={() => password === ADMIN_PASSWORD ? setIsLoggedIn(true) : showToast({ type: 'error', message: 'Access Denied' })} className="py-5 rounded-2xl shadow-xl">Authorize</Button>
+        </motion.div>
       </div>
     );
   }
 
-  // ======================== MAIN DASHBOARD ========================
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Header */}
-      <header className="w-full bg-surface border-b border-border py-4 px-6 flex justify-between items-center z-10">
-        <div>
-          <h1 className="text-xl font-bold text-main">Kitchen Dashboard</h1>
-          <p className="text-muted text-xs mt-0.5">Live Order Management</p>
+    <div className="min-h-screen bg-background pb-32 overflow-x-hidden">
+      <header className="sticky top-0 glass z-[60] border-b border-border/50 px-8 h-24 flex items-center justify-between">
+        <div className="flex items-center gap-6">
+          <div className="w-12 h-12 bg-text-main rounded-2xl flex items-center justify-center text-background font-black text-lg shadow-xl italic">K</div>
+          <div>
+            <h1 className="text-xl font-black text-text-main tracking-tighter italic leading-none">Kitchen Dashboard</h1>
+            <p className="text-[10px] font-black text-text-muted uppercase tracking-[0.3em] mt-2 opacity-40">Live Control Center</p>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          {pendingCount > 0 && (
-            <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1.5 rounded-lg text-xs font-bold animate-pulse">
-              🔔 {pendingCount} Pending
-            </div>
-          )}
-          <button onClick={() => setIsMenuModalOpen(true)} className="bg-primary text-white px-4 py-2 rounded-lg text-sm font-bold hover:brightness-110 active:scale-95 transition-all">
-            + Add Item
-          </button>
-          <div className="text-sm font-mono bg-secondary px-3 py-1.5 border border-border rounded text-main">{currentTime || "--:--"}</div>
-          
-          {/* Kitchen Load Toggle */}
-          <button 
-            onClick={toggleKitchenStatus}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all border ${kitchenStatus === 'Busy' ? 'bg-red-500 text-white border-red-600 shadow-lg shadow-red-200' : 'bg-green-500 text-white border-green-600 shadow-lg shadow-green-200'}`}
-          >
-            <span className={`w-2 h-2 rounded-full bg-white ${kitchenStatus === 'Busy' ? 'animate-pulse' : ''}`}></span>
-            {kitchenStatus === 'Busy' ? 'Kitchen Busy' : 'Kitchen Normal'}
-          </button>
 
-          <button onClick={handleLogout} className="text-muted hover:text-red-500 text-xs font-bold transition-colors px-2 py-1.5 rounded-lg hover:bg-red-50 border border-transparent hover:border-red-100">
-            Logout
+        <div className="flex items-center gap-6">
+          <div className="h-10 w-[1px] bg-border" />
+          <div className="flex flex-col items-end">
+            <p className="text-[9px] font-black text-text-muted uppercase tracking-[0.2em] mb-1">Kitchen Status</p>
+            <button 
+              onClick={() => handleUpdateKitchenStatus(kitchenStatus === "Normal" ? "Busy" : "Normal")}
+              className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all border-2 ${kitchenStatus === "Normal" ? "bg-green-500/5 text-green-600 border-green-500/20" : "bg-primary text-white border-primary shadow-lg shadow-primary/20 animate-pulse"}`}
+            >
+              {kitchenStatus} Mode
+            </button>
+          </div>
+          <button onClick={() => setIsLoggedIn(false)} className="w-12 h-12 rounded-2xl bg-secondary hover:bg-red-500/10 hover:text-red-500 transition-all flex items-center justify-center text-text-muted">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
           </button>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-7xl mx-auto p-6">
-        {/* Tabs */}
-        <div className="flex gap-2 mb-6 border-b border-border pb-4 items-center">
-          <div className="flex gap-2">
-            {["Orders", "Menu", "Sales"].map((tab) => (
-              <button key={tab} onClick={() => setActiveTab(tab)}
-                className={`px-5 py-2 rounded-lg font-bold text-sm transition-all ${activeTab === tab ? "bg-primary text-white shadow-md" : "text-muted hover:text-main"}`}>
-                {tab}
-                {tab === "Orders" && pendingCount > 0 && (
-                  <span className="ml-2 bg-amber-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">{pendingCount}</span>
-                )}
-              </button>
-            ))}
-          </div>
-          {activeTab === "Orders" && (
-            <div className="flex gap-2 ml-auto">
-              {["All", "Pending", "Preparing", "Ready"].map((f) => (
-                <button key={f} onClick={() => setFilter(f)}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium border transition-all ${filter === f ? "bg-main text-surface border-main" : "bg-surface text-muted border-border hover:bg-secondary"}`}>
-                  {f}
-                </button>
-              ))}
-            </div>
-          )}
+      <main className="max-w-7xl mx-auto px-8 pt-16">
+        {/* ─── Metrics Grid ─── */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-16">
+          {[
+            { label: "Active Orders", value: orders.filter(o => o.status !== "Completed").length, icon: "🔥" },
+            { label: "Revenue today", value: `₹${totalRevenue.toFixed(0)}`, icon: "💰" },
+            { label: "Pending Prep", value: pendingCount, icon: "⏳" },
+            { label: "Avg Prep Time", value: "12m", icon: "⏱" }
+          ].map((m, i) => (
+            <motion.div 
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.1 }}
+              className="bg-surface p-8 rounded-[2.5rem] border border-border/40 shadow-soft group hover:border-primary/20 transition-all"
+            >
+              <div className="flex justify-between items-start mb-6">
+                <span className="text-3xl grayscale group-hover:grayscale-0 transition-all duration-500">{m.icon}</span>
+                <span className={`w-10 h-10 rounded-xl bg-secondary flex items-center justify-center text-[10px] font-black text-text-muted`}>+4%</span>
+              </div>
+              <p className="text-[10px] font-black text-text-muted/40 uppercase tracking-[0.3em] mb-2">{m.label}</p>
+              <h3 className="text-4xl font-black text-text-main tracking-tighter italic">{m.value}</h3>
+            </motion.div>
+          ))}
         </div>
 
-        {/* ORDERS TAB */}
-        {activeTab === "Orders" && (
-          <div className="bg-surface border border-border rounded-xl shadow-sm overflow-hidden text-sm">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-secondary text-muted border-b border-border">
-                  {["Order ID", "Time", "Table", "Items", "Total", "Payment", "Status"].map((h) => (
-                    <th key={h} className="px-5 py-3 font-semibold">{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filteredOrders.length === 0 ? (
-                  <tr><td colSpan="7" className="px-5 py-10 text-center text-muted">No orders found.</td></tr>
-                ) : filteredOrders.map((order) => (
-                  <tr key={order.id} className="border-b border-border last:border-none hover:bg-secondary/40 transition-colors">
-                    <td className="px-5 py-4 font-bold text-main">#{order.id}</td>
-                    <td className="px-5 py-4 text-muted">{order.time}</td>
-                    <td className="px-5 py-4 font-medium text-main">{order.table}</td>
-                    <td className="px-5 py-4">
-                      <ul className="text-muted flex flex-col gap-0.5">
-                        {order.items.map((item, idx) => (
-                          <li key={idx}><span className="font-semibold text-main">{item.qty}x</span> {item.name}</li>
-                        ))}
-                      </ul>
-                    </td>
-                    <td className="px-5 py-4 font-medium text-main">{order.total}</td>
-                    <td className="px-5 py-4">
-                      <span className={`px-2 py-1 rounded text-xs font-semibold border ${order.method === "Online" ? "bg-secondary text-main border-border" : "bg-surface text-muted border-border"}`}>
-                        {order.method}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <select value={order.status} onChange={(e) => updateStatus(order.id, e.target.value)}
-                        className={`text-xs font-bold px-2.5 py-1.5 rounded-lg outline-none cursor-pointer border ${statusColors(order.status)}`}>
-                        <option value="Pending">Pending</option>
-                        <option value="Preparing">Preparing</option>
-                        <option value="Ready">Ready</option>
-                      </select>
-                    </td>
-                  </tr>
+        {/* ─── Tab Navigation ─── */}
+        <div className="flex gap-4 mb-12 bg-secondary/50 p-2 rounded-[2rem] w-fit border border-border/50">
+          {["Orders", "Inventory", "Sales"].map(tab => (
+            <button 
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-10 py-4 rounded-[1.5rem] text-[11px] font-black uppercase tracking-[0.3em] transition-all duration-500 ${activeTab === tab ? 'bg-text-main text-background shadow-xl scale-105 italic' : 'text-text-muted hover:text-text-main'}`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        <AnimatePresence mode="wait">
+          {activeTab === "Orders" && (
+            <motion.div 
+              key="orders"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              className="flex flex-col gap-10"
+            >
+              <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-hide">
+                {["All", "Pending", "Preparing", "Ready", "Completed"].map(f => (
+                  <button 
+                    key={f} 
+                    onClick={() => setFilter(f)}
+                    className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] border-2 transition-all ${filter === f ? 'bg-primary/5 text-primary border-primary/20 italic' : 'bg-surface text-text-muted border-transparent hover:border-border'}`}
+                  >
+                    {f}
+                  </button>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              </div>
 
-        {/* MENU TAB */}
-        {activeTab === "Menu" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {menuItems.map((item) => (
-              <div key={item.id} className="bg-surface border border-border rounded-2xl overflow-hidden flex group hover:shadow-md transition-all">
-                <div className="w-24 h-24 bg-secondary flex-shrink-0 overflow-hidden">
-                  <img src={item.image_url || "/placeholder-food.png"} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                </div>
-                <div className="flex-1 p-3 flex flex-col justify-between">
-                  <div>
-                    <div className="flex justify-between items-start gap-2">
-                      <h3 className="font-bold text-main text-sm">{item.name}</h3>
-                      <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded flex-shrink-0">₹{item.price}</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredOrders.map((order) => (
+                  <motion.div layout key={order.id} className="bg-surface border border-border/40 rounded-[3rem] p-10 shadow-soft hover:shadow-xl transition-all group">
+                    <div className="flex justify-between items-start mb-8">
+                      <div>
+                        <p className="text-[10px] font-black text-text-muted/40 uppercase tracking-[0.3em] mb-2">Order #{order.id.slice(-4)}</p>
+                        <h4 className="text-2xl font-black text-text-main tracking-tighter italic">Table {order.table_number}</h4>
+                      </div>
+                      <span className={`px-4 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest border-2 ${getStatusColor(order.status)}`}>{order.status}</span>
                     </div>
-                    <p className="text-xs text-muted mt-0.5">{item.category}</p>
-                  </div>
-                  <div className="flex items-center gap-2 mt-2">
-                    {/* Stock Toggle */}
-                    <button onClick={() => toggleStock(item)} disabled={togglingStock === item.id}
-                      className={`flex items-center gap-1.5 text-xs font-bold px-2 py-1 rounded-lg border transition-all ${item.in_stock === 1 ? "bg-green-50 text-green-700 border-green-200 hover:bg-green-100" : "bg-gray-100 text-gray-500 border-gray-200 hover:bg-gray-200"}`}>
-                      <span className={`w-2 h-2 rounded-full ${item.in_stock === 1 ? "bg-green-500" : "bg-gray-400"}`}></span>
-                      {togglingStock === item.id ? "..." : item.in_stock === 1 ? "In Stock" : "Out of Stock"}
-                    </button>
-                    {/* Flash Sale Toggle */}
-                    <button onClick={() => toggleFlashSale(item)}
-                      className={`flex items-center gap-1.5 text-xs font-bold px-2 py-1 rounded-lg border transition-all ${item.is_flash_sale ? "bg-amber-500 text-white border-amber-600" : "bg-white text-amber-600 border-amber-200 hover:bg-amber-50"}`}>
-                      ⚡ {item.is_flash_sale ? "On Sale" : "Flash Sale"}
-                    </button>
-                    {/* Edit */}
-                    <button onClick={() => setEditingItem({ ...item, price: item.price.toString() })}
-                      className="text-xs font-bold text-blue-500 hover:text-blue-600 px-2 py-1 rounded-lg border border-blue-100 bg-blue-50 hover:bg-blue-100 transition-colors">
-                      Edit
-                    </button>
-                    {/* Remove */}
-                    <button onClick={() => handleRemoveMenuItem(item.id)} disabled={isRemoving === item.id}
-                      className="text-xs font-bold text-red-500 hover:text-red-600 px-2 py-1 rounded-lg border border-red-100 bg-red-50 hover:bg-red-100 transition-colors">
-                      {isRemoving === item.id ? "..." : "Remove"}
-                    </button>
-                  </div>
-                </div>
+                    <div className="space-y-4 mb-10 border-l-4 border-secondary pl-6">
+                      {order.items.map((item, i) => (
+                        <div key={i} className="flex justify-between text-sm">
+                          <span className="font-black text-text-main tracking-tight"><span className="opacity-30 mr-3">{item.qty}x</span> {item.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex gap-4 pt-8 border-t border-border/50">
+                      {order.status === "Pending" && (
+                        <button onClick={() => handleUpdateStatus(order.id, "Preparing")} className="flex-1 bg-primary text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-[0.2em] shadow-lg shadow-primary/20 hover:brightness-110 active:scale-95 transition-all">Start Prep</button>
+                      )}
+                      {order.status === "Preparing" && (
+                        <button onClick={() => handleUpdateStatus(order.id, "Ready")} className="flex-1 bg-green-500 text-white font-black py-4 rounded-2xl text-[10px] uppercase tracking-[0.2em] shadow-lg shadow-green-500/20 hover:brightness-110 active:scale-95 transition-all">Mark Ready</button>
+                      )}
+                      {order.status === "Ready" && (
+                        <button onClick={() => handleUpdateStatus(order.id, "Completed")} className="flex-1 bg-text-main text-background font-black py-4 rounded-2xl text-[10px] uppercase tracking-[0.2em] shadow-lg active:scale-95 transition-all">Complete</button>
+                      )}
+                    </div>
+                  </motion.div>
+                ))}
               </div>
-            ))}
-            {menuItems.length === 0 && (
-              <div className="col-span-full py-16 text-center text-muted font-medium bg-secondary/30 rounded-3xl border-2 border-dashed border-border">
-                No menu items. Click "+ Add Item" to get started.
-              </div>
-            )}
-          </div>
-        )}
+            </motion.div>
+          )}
 
-        {/* SALES TAB */}
-        {activeTab === "Sales" && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Revenue Card */}
-            <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
-              <p className="text-muted text-xs font-bold uppercase tracking-widest mb-2">Total Revenue</p>
-              <p className="text-3xl font-black text-primary">₹{totalRevenue.toFixed(2)}</p>
-              <p className="text-muted text-xs mt-1">{orders.length} orders total</p>
-            </div>
-            {/* Orders by Status */}
-            <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
-              <p className="text-muted text-xs font-bold uppercase tracking-widest mb-4">Orders by Status</p>
-              {["Pending", "Preparing", "Ready"].map((s) => {
-                const count = orders.filter((o) => o.status === s).length;
-                return (
-                  <div key={s} className="flex justify-between items-center mb-3">
-                    <span className={`text-xs font-bold px-2 py-1 rounded-lg border ${statusColors(s)}`}>{s}</span>
-                    <span className="font-black text-main text-lg">{count}</span>
-                  </div>
-                );
-              })}
-            </div>
-            {/* Top Items */}
-            <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
-              <p className="text-muted text-xs font-bold uppercase tracking-widest mb-4">Top Ordered Items</p>
-              {topItems.length === 0 ? (
-                <p className="text-muted text-sm">No data yet.</p>
-              ) : topItems.map(([name, count], i) => (
-                <div key={name} className="flex justify-between items-center mb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 bg-primary/10 text-primary text-[10px] font-black rounded-md flex items-center justify-center">{i + 1}</span>
-                    <span className="text-sm font-medium text-main">{name}</span>
-                  </div>
-                  <span className="text-sm font-bold text-muted">{count}x</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+          {activeTab === "Inventory" && (
+            <motion.div key="inventory" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
+              <div className="flex justify-between items-center mb-12">
+                <h2 className="text-4xl font-black text-text-main tracking-tighter italic">Stock Control.</h2>
+                <Button onClick={() => setIsMenuModalOpen(true)} className="w-fit px-10 rounded-2xl">+ New Recipe</Button>
+              </div>
+              <div className="bg-surface rounded-[3rem] border border-border/40 overflow-hidden shadow-soft">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="bg-secondary/50 border-b border-border/50">
+                      <th className="px-10 py-6 text-[10px] font-black text-text-muted/60 uppercase tracking-[0.4em]">Dish</th>
+                      <th className="px-10 py-6 text-[10px] font-black text-text-muted/60 uppercase tracking-[0.4em]">Status</th>
+                      <th className="px-10 py-6 text-[10px] font-black text-text-muted/60 uppercase tracking-[0.4em]">Price</th>
+                      <th className="px-10 py-6 text-[10px] font-black text-text-muted/60 uppercase tracking-[0.4em]">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/30">
+                    {menuItems.map((item) => (
+                      <tr key={item.id} className="hover:bg-secondary/20 transition-colors group">
+                        <td className="px-10 py-8">
+                          <div className="flex items-center gap-6">
+                            <div className="w-16 h-16 rounded-2xl overflow-hidden bg-secondary border border-border relative">
+                              <Image src={item.image_url} alt={item.name} fill className="object-cover group-hover:scale-110 transition-transform duration-700" />
+                            </div>
+                            <div>
+                              <p className="font-black text-text-main italic text-lg tracking-tight leading-none">{item.name}</p>
+                              <p className="text-[10px] font-black text-text-muted/40 uppercase tracking-[0.2em] mt-2">{item.category}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-10 py-8">
+                          <button onClick={() => toggleStock(item)} className={`px-5 py-2 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] border-2 transition-all ${item.in_stock ? "bg-green-500/5 text-green-600 border-green-500/20" : "bg-red-500/5 text-red-600 border-red-500/20"}`}>{item.in_stock ? "In Stock" : "Out of Stock"}</button>
+                        </td>
+                        <td className="px-10 py-8"><p className="font-black text-text-main italic text-lg tracking-tighter">₹{item.price.toFixed(2)}</p></td>
+                        <td className="px-10 py-8">
+                          <div className="flex items-center gap-3">
+                            <button onClick={() => setEditingItem(item)} className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center text-text-muted hover:bg-text-main hover:text-background transition-all">✎</button>
+                            <button onClick={() => handleRemoveMenuItem(item.id)} className="w-12 h-12 bg-secondary rounded-xl flex items-center justify-center text-text-muted hover:bg-red-500 hover:text-white transition-all">✕</button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === "Sales" && (
+            <motion.div key="sales" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
+              <AdminAnalytics totalRevenue={totalRevenue} orders={orders} menuItems={menuItems} pendingCount={pendingCount} peakHoursData={peakHoursData} topItems={topItems} categoryData={categoryData} COLORS={COLORS} />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
-      {/* ADD ITEM MODAL */}
-      {isMenuModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center animate-scale-in">
-          <div className="bg-surface border border-border p-6 rounded-2xl shadow-xl w-full max-w-md mx-4">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-main">Add New Food Item</h2>
-              <button onClick={() => setIsMenuModalOpen(false)} className="text-muted hover:text-main">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-            </div>
-            <form onSubmit={handleAddMenuItem} className="flex flex-col gap-4">
-              <input required type="text" placeholder="Item name" value={newMenuItem.name} onChange={(e) => setNewMenuItem({ ...newMenuItem, name: e.target.value })} className="w-full bg-secondary border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary text-main" />
-              <div className="grid grid-cols-2 gap-4">
-                <input required type="number" step="0.01" placeholder="Price (₹)" value={newMenuItem.price} onChange={(e) => setNewMenuItem({ ...newMenuItem, price: e.target.value })} className="w-full bg-secondary border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary text-main" />
-                <select value={newMenuItem.category} onChange={(e) => setNewMenuItem({ ...newMenuItem, category: e.target.value })} className="w-full bg-secondary border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary text-main">
-                  {["Meals", "Fast Food", "Healthy", "Drinks", "Snacks"].map((c) => <option key={c}>{c}</option>)}
-                </select>
-              </div>
-              <input type="file" accept="image/*" onChange={(e) => setNewMenuItem({ ...newMenuItem, image: e.target.files[0] })} className="w-full bg-secondary border border-border rounded-xl px-4 py-2 text-sm text-muted" />
-              <button type="submit" className="w-full bg-primary text-white font-bold rounded-xl py-3 hover:brightness-110 active:scale-95 transition-all mt-2">Save Item</button>
-            </form>
+      <AnimatePresence>
+        {(isMenuModalOpen || editingItem) && (
+          <div className="fixed inset-0 bg-text-main/60 backdrop-blur-md z-[100] flex items-center justify-center p-6">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }} className="bg-surface border border-border p-10 rounded-[2.5rem] shadow-2xl w-full max-w-xl relative">
+              <button onClick={() => { setIsMenuModalOpen(false); setEditingItem(null); }} className="absolute top-8 right-8 w-10 h-10 bg-secondary rounded-xl flex items-center justify-center text-text-muted hover:text-primary transition-all"><svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" /></svg></button>
+              <div className="mb-10"><h2 className="text-3xl font-black text-text-main tracking-tight italic">{isMenuModalOpen ? "New Item" : "Edit Item"}</h2><p className="text-text-muted text-[10px] font-bold uppercase tracking-[0.2em] mt-2">Inventory Management</p></div>
+              <form onSubmit={isMenuModalOpen ? handleAddMenuItem : handleEditMenuItem} className="flex flex-col gap-6">
+                <div><label className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-2 block ml-1">Food Name</label><input required type="text" placeholder="e.g. Double Cheese Burger" value={isMenuModalOpen ? newMenuItem.name : editingItem.name} onChange={(e) => isMenuModalOpen ? setNewMenuItem({ ...newMenuItem, name: e.target.value }) : setEditingItem({ ...editingItem, name: e.target.value })} className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary/50 text-text-main font-bold transition-all" /></div>
+                <div className="grid grid-cols-2 gap-6">
+                  <div><label className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-2 block ml-1">Price (₹)</label><input required type="number" step="0.01" placeholder="0.00" value={isMenuModalOpen ? newMenuItem.price : editingItem.price} onChange={(e) => isMenuModalOpen ? setNewMenuItem({ ...newMenuItem, price: e.target.value }) : setEditingItem({ ...editingItem, price: e.target.value })} className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary/50 text-text-main font-bold italic transition-all" /></div>
+                  <div><label className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-2 block ml-1">Category</label><select value={isMenuModalOpen ? newMenuItem.category : editingItem.category} onChange={(e) => isMenuModalOpen ? setNewMenuItem({ ...newMenuItem, category: e.target.value }) : setEditingItem({ ...editingItem, category: e.target.value })} className="w-full bg-secondary border border-border rounded-2xl px-6 py-4 outline-none focus:border-primary/50 text-text-main font-bold appearance-none cursor-pointer transition-all">{["Meals", "Fast Food", "Healthy", "Drinks", "Snacks"].map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
+                </div>
+                {isMenuModalOpen && (<div><label className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-2 block ml-1">Product Photo</label><input type="file" accept="image/*" onChange={(e) => setNewMenuItem({ ...newMenuItem, image: e.target.files[0] })} className="w-full bg-secondary border-2 border-dashed border-border rounded-2xl px-6 py-8 text-xs font-bold text-text-muted text-center cursor-pointer hover:border-primary/50 transition-all" /></div>)}
+                <button type="submit" className="w-full bg-primary text-white font-black rounded-2xl py-5 hover:brightness-110 active:scale-[0.98] transition-all shadow-xl shadow-primary/20 tracking-[0.2em] uppercase text-xs mt-4">{isMenuModalOpen ? "Deploy to Menu" : "Update Database"}</button>
+              </form>
+            </motion.div>
           </div>
-        </div>
-      )}
-
-      {/* EDIT ITEM MODAL */}
-      {editingItem && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center animate-scale-in">
-          <div className="bg-surface border border-border p-6 rounded-2xl shadow-xl w-full max-w-md mx-4">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-main">Edit Item</h2>
-              <button onClick={() => setEditingItem(null)} className="text-muted hover:text-main">
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-            </div>
-            <form onSubmit={handleEditMenuItem} className="flex flex-col gap-4">
-              <input required type="text" value={editingItem.name} onChange={(e) => setEditingItem({ ...editingItem, name: e.target.value })} className="w-full bg-secondary border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary text-main" />
-              <div className="grid grid-cols-2 gap-4">
-                <input required type="number" step="0.01" value={editingItem.price} onChange={(e) => setEditingItem({ ...editingItem, price: e.target.value })} className="w-full bg-secondary border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary text-main" />
-                <select value={editingItem.category} onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })} className="w-full bg-secondary border border-border rounded-xl px-4 py-2.5 outline-none focus:border-primary text-main">
-                  {["Meals", "Fast Food", "Healthy", "Drinks", "Snacks"].map((c) => <option key={c}>{c}</option>)}
-                </select>
-              </div>
-              <button type="submit" className="w-full bg-primary text-white font-bold rounded-xl py-3 hover:brightness-110 active:scale-95 transition-all mt-2">Save Changes</button>
-            </form>
-          </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </div>
   );
 }

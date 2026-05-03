@@ -1,84 +1,147 @@
-// Card component for displaying menu items with iOS-style tap feedback
-export default function Card({ title, subtitle, image, price, oldPrice, rating, time, dietary = [], className = '', onAdd, quantity = 0 }) {
+import { memo } from 'react';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+
+function Card({ 
+  title, 
+  subtitle, 
+  image, 
+  price, 
+  oldPrice, 
+  rating, 
+  time, 
+  className = '', 
+  onAdd, 
+  quantity = 0 
+}) {
   return (
-    <div className={`bg-surface rounded-2xl border border-border overflow-hidden transition-all duration-200 ease-in-out hover:scale-[1.02] hover:shadow-md hover:border-primary/50 active:scale-[0.96] active:shadow-none cursor-pointer ${className}`}>
-      {/* Image Area */}
-      <div className="relative w-full h-40 bg-secondary">
+    <motion.div 
+      layout
+      initial={{ opacity: 0, y: 30 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -10 }}
+      whileTap={{ scale: 0.97 }}
+      transition={{ 
+        type: "spring", 
+        stiffness: 200, 
+        damping: 25,
+        mass: 0.6
+      }}
+      className={`group bg-surface rounded-[3rem] border border-border/40 overflow-hidden transition-all duration-500 hover:shadow-lg hover:border-primary/20 cursor-pointer ${className}`}
+    >
+      {/* ─── Image Canvas ─── */}
+      <div className="relative w-full h-64 bg-secondary overflow-hidden">
         {image ? (
-          <img src={image} alt={title} className="w-full h-full object-cover" />
+          <Image 
+            src={image} 
+            alt={title} 
+            fill 
+            className="object-cover transition-transform duration-[1.5s] ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-110" 
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-muted">
-            No Image
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-secondary to-border/30">
+            <span className="text-4xl mb-4 opacity-20">🍽️</span>
+            <span className="text-[10px] font-black text-text-muted/40 uppercase tracking-[0.3em]">Preparing Visuals</span>
           </div>
         )}
         
-        {/* Floating Badges */}
-        <div className="absolute top-3 right-3 bg-surface/95 backdrop-blur-md px-2 py-1 rounded-lg flex items-center gap-1 shadow-sm">
-          <span className="text-yellow-500 text-xs">★</span>
-          <span className="text-xs font-bold text-main">{rating || "4.5"}</span>
+        {/* Floating Contextual Badges */}
+        <div className="absolute inset-x-0 top-0 p-6 flex justify-between items-start pointer-events-none z-10">
+          <motion.div 
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="glass-vibrant px-4 py-2 rounded-2xl flex items-center gap-2 shadow-xl border border-white/20"
+          >
+            <span className="text-primary text-xs drop-shadow-sm">★</span>
+            <span className="text-[11px] font-black text-text-main tracking-tight">{rating || "4.8"}</span>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="glass px-4 py-2 rounded-2xl flex items-center gap-2 border border-white/20"
+          >
+            <span className="text-[10px] font-black text-text-muted/80 uppercase tracking-widest">{time || "12m"}</span>
+          </motion.div>
         </div>
+
+        {/* Gradient Overlay for Text Legibility */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
       </div>
 
-      {/* Content Area */}
-      <div className="p-4">
-        <div className="flex justify-between items-start mb-1">
-          <div>
-            <h3 className="text-base font-bold text-main line-clamp-1">{title}</h3>
-            <p className="text-xs text-muted line-clamp-1 mt-0.5">{subtitle}</p>
+      {/* ─── Content Section ─── */}
+      <div className="p-8 flex flex-col gap-6">
+        <div className="flex justify-between items-start">
+          <div className="flex-1 min-w-0 pr-4">
+            <h3 className="text-xl font-black text-text-main leading-[1.1] tracking-tighter group-hover:text-primary transition-colors duration-300 italic">{title}</h3>
+            <div className="flex items-center gap-3 mt-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary/40 animate-pulse" />
+              <p className="text-[10px] font-black text-text-muted uppercase tracking-[0.25em] opacity-50">{subtitle}</p>
+            </div>
           </div>
-          <div className="text-right">
+          <div className="text-right flex flex-col items-end">
             {oldPrice && (
-              <div className="text-[10px] text-muted line-through font-medium">
+              <motion.span 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.3 }}
+                className="text-[11px] text-text-muted line-through font-black italic mb-1"
+              >
                 {oldPrice}
-              </div>
+              </motion.span>
             )}
-            {price && (
-              <div className="font-bold text-main text-sm">
-                {price}
-              </div>
-            )}
+            <span className="font-black text-text-main text-2xl tracking-tighter italic">
+              {price}
+            </span>
           </div>
         </div>
         
-        {/* UNIQUE FEATURE: Dietary Badges */}
-        {dietary.length > 0 && (
-          <div className="flex gap-1.5 mb-2 overflow-x-auto scrollbar-hide">
-            {dietary.map((tag, idx) => (
-              <span key={idx} className="text-[9px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
-                {tag}
-              </span>
+        <div className="flex items-center justify-between pt-2 border-t border-border/50">
+          <div className="flex -space-x-2">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="w-6 h-6 rounded-full border-2 border-surface bg-secondary flex items-center justify-center text-[8px] font-black overflow-hidden opacity-40">
+                <div className="w-full h-full bg-gradient-to-br from-primary/20 to-indigo-500/20" />
+              </div>
             ))}
-          </div>
-        )}
-
-        <div className="flex items-center justify-between mt-2">
-          <div className="text-xs text-muted flex items-center gap-1.5">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            {time || "10-15 min"}
+            <span className="pl-4 text-[9px] font-black text-text-muted/40 uppercase tracking-widest self-center">Hot Now</span>
           </div>
 
-          {/* Add to Cart Button — always at bottom-right of info row */}
           {onAdd && (
-            <div className="flex items-center gap-1.5">
-              {quantity > 0 && (
-                <span className="w-5 h-5 flex items-center justify-center bg-secondary text-main text-[10px] font-bold rounded-full border border-border shadow-sm">
-                  {quantity}
-                </span>
-              )}
-              <button
-                onClick={(e) => { e.stopPropagation(); onAdd(); }}
-                className="w-8 h-8 bg-surface border border-border text-primary rounded-full flex items-center justify-center shadow-sm hover:bg-secondary transition-colors duration-200 flex-shrink-0"
+            <div className="flex items-center gap-5">
+              <AnimatePresence mode="popLayout">
+                {quantity > 0 && (
+                  <motion.div 
+                    key="badge"
+                    initial={{ scale: 0.5, opacity: 0, x: 20 }}
+                    animate={{ scale: 1, opacity: 1, x: 0 }}
+                    exit={{ scale: 0.5, opacity: 0, x: 20 }}
+                    className="flex flex-col items-center"
+                  >
+                    <span className="text-[9px] font-black text-primary uppercase tracking-[0.2em] mb-1">In Cart</span>
+                    <span className="text-sm font-black text-text-main italic">{quantity}x</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <motion.button
+                whileHover={{ scale: 1.1, rotate: 10 }}
+                whileTap={{ scale: 0.9, rotate: -10 }}
+                onClick={(e) => { 
+                  e.stopPropagation(); 
+                  onAdd(); 
+                }}
+                className="w-14 h-14 bg-text-main text-background rounded-[1.8rem] flex items-center justify-center shadow-xl shadow-black/10 group-hover:bg-primary group-hover:shadow-primary/30 transition-all duration-500"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
                 </svg>
-              </button>
+              </motion.button>
             </div>
           )}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
+
+export default memo(Card);
