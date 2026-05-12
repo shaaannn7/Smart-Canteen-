@@ -2,12 +2,22 @@
   "name": "antigravity",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "main": "desktop/main.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "seed": "node seed_mongo.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "seed": "node backend/seed_mongo.js",
+    "frontend:dev": "cd frontend && npm run dev",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "electron:dev": "set NODE_ENV=development&& set APP_MODE=user&& electron .",
+    "electron:admin": "set NODE_ENV=development&& set APP_MODE=admin&& electron .",
+    "electron:build:user": "set APP_MODE=user&& electron-builder -c.productName=\"Smart Canteen User\" -c.appId=\"com.smartcanteen.user\"",
+    "electron:build:admin": "set APP_MODE=admin&& electron-builder -c.productName=\"Smart Canteen Admin\" -c.appId=\"com.smartcanteen.admin\"",
+    "electron:build": "npm run electron:build:user && npm run electron:build:admin",
+    "electron:pack": "electron-builder --dir"
   },
   "keywords": [],
   "author": "",
@@ -21,5 +31,25 @@
     "multer": "^2.1.1",
     "razorpay": "^2.9.6",
     "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "electron": "^42.0.1",
+    "electron-builder": "^26.8.1"
+  },
+  "build": {
+    "appId": "com.smartcanteen.desktop",
+    "productName": "Smart Canteen",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/main.js",
+      "frontend/out/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "frontend/public/favicon.ico"
+    }
   }
 }
