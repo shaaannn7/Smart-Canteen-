@@ -98,17 +98,28 @@ function Card({
         </div>
         
         <div className="flex items-center justify-between pt-2 border-t border-border/50">
-          <div className="flex -space-x-2">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="w-6 h-6 rounded-full border-2 border-surface bg-secondary flex items-center justify-center text-[8px] font-black overflow-hidden opacity-80">
-                <div className="w-full h-full bg-gradient-to-br from-primary/20 to-indigo-500/20" />
+          <div className="flex items-center min-w-0">
+            {quantity === 0 ? (
+              <>
+                <div className="flex -space-x-2 shrink-0">
+                  {[1, 2, 3].map(i => (
+                    <div key={i} className="w-6 h-6 rounded-full border-2 border-surface bg-secondary flex items-center justify-center text-[8px] font-black overflow-hidden opacity-80">
+                      <div className="w-full h-full bg-gradient-to-br from-primary/20 to-indigo-500/20" />
+                    </div>
+                  ))}
+                </div>
+                <span className="pl-3 text-xs font-black text-text-muted/80 uppercase tracking-widest self-center truncate">Hot Now</span>
+              </>
+            ) : (
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(255,90,43,0.8)] animate-pulse" />
+                <span className="text-[10px] sm:text-xs font-black text-primary uppercase tracking-wider self-center">Selected</span>
               </div>
-            ))}
-            <span className="pl-4 text-xs font-black text-text-muted/80 uppercase tracking-widest self-center">Hot Now</span>
+            )}
           </div>
 
           {onAdd && (
-            <div className="flex items-center gap-2.5 sm:gap-4">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <AnimatePresence mode="popLayout">
                 {quantity > 0 && (
                   <motion.div 
