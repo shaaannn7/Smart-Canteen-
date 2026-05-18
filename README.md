@@ -1,6 +1,6 @@
 <div align="center">
 
-# ▲ Antigravity
+# ▲ Smart Canteen
 
 **The high-performance smart canteen protocol.**
 
@@ -12,14 +12,14 @@
 [Website](#) · [Documentation](#) · [Architecture](#architecture) · [API Reference](#api-reference)
 
 <br/>
-<img src="./screenshots/hero-preview.png" width="100%" alt="Antigravity Interface Preview" style="border-radius: 8px; border: 1px solid #333;" />
+<img src="./screenshots/hero-preview.png" width="100%" alt="Smart Canteen Interface Preview" style="border-radius: 8px; border: 1px solid #333;" />
 </div>
 
 <br/>
 
 ## About
 
-**Antigravity** is a cloud-native, real-time institutional dining platform. Built to eliminate queue latency and order mismanagement, it provides a seamless bridge between hungry diners and high-output kitchens by converting manual paper tickets into an intelligent digital ecosystem.
+**Smart Canteen** is a cloud-native, real-time institutional dining platform. Built to eliminate queue latency and order mismanagement, it provides a seamless bridge between hungry diners and high-output kitchens by converting manual paper tickets into an intelligent digital ecosystem.
 
 Engineered with a focus on maximum concurrency, atomicity, and an elite developer experience.
 
@@ -43,7 +43,7 @@ Engineered with a focus on maximum concurrency, atomicity, and an elite develope
 
 ## Architecture
 
-Antigravity operates on a decoupled event-driven architecture, optimizing for speed and payload size.
+Smart Canteen operates on a decoupled event-driven architecture, optimizing for speed and payload size.
 
 ```mermaid
 graph LR
@@ -101,8 +101,8 @@ Node.js 18.0.0+ and a MongoDB instance are required.
 Clone the repository and install dependencies across the monorepo:
 
 ```bash
-git clone https://github.com/shaan/antigravity.git
-cd antigravity
+git clone https://github.com/shaan/Smart Canteen.git
+cd Smart Canteen
 
 # Install core and backend dependencies
 npm install
@@ -183,7 +183,7 @@ smart-canteen/
 
 ## Security Practices
 
-Antigravity implements strict controls to prevent abuse and data leakage:
+Smart Canteen implements strict controls to prevent abuse and data leakage:
 
 - **Payload Limitations:** Express middlewares restrict incoming JSON request bodies to `1mb` to prevent memory exhaustion attacks.
 - **Cryptographic Verification:** Webhook payloads from Razorpay are exclusively validated via SHA256 HMAC signature verification to prevent spoofed payments.
@@ -225,7 +225,7 @@ Antigravity implements strict controls to prevent abuse and data leakage:
 
 ## Contributing
 
-We welcome contributions to Antigravity. Please read our [contributing guidelines](#) before submitting a Pull Request.
+We welcome contributions to Smart Canteen. Please read our [contributing guidelines](#) before submitting a Pull Request.
 
 1. Fork the repository.
 2. Create your feature branch: `git checkout -b feature/NewFeature`
@@ -237,7 +237,7 @@ We welcome contributions to Antigravity. Please read our [contributing guideline
 
 ## License
 
-Antigravity is MIT licensed. See [`LICENSE`](LICENSE) for details.
+Smart Canteen is MIT licensed. See [`LICENSE`](LICENSE) for details.
 
 <br/>
 <div align="center">
