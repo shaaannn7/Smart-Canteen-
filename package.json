@@ -9,8 +9,8 @@
   "scripts": {
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
-    "seed": "node backend/seed_mongo.js",
-    "frontend:dev": "cd frontend && npm run dev",
+    "seed": "node scripts/seed.js",
+    "ui:dev": "cd ui-system && npm run dev",
     "test": "echo \"Error: no test specified\" && exit 1",
     "electron:dev": "set NODE_ENV=development&& set APP_MODE=user&& electron .",
     "electron:admin": "set NODE_ENV=development&& set APP_MODE=admin&& electron .",
@@ -44,12 +44,12 @@
     },
     "files": [
       "desktop/main.js",
-      "frontend/out/**/*",
+      "ui-system/out/**/*",
       "package.json"
     ],
     "win": {
       "target": "portable",
-      "icon": "frontend/public/favicon.ico"
+      "icon": "ui-system/public/favicon.ico"
     }
   }
 }

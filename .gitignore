@@ -22,8 +22,8 @@ Thumbs.db
 .vscode/
 
 # User Uploads
-public/uploads/*
-!public/uploads/.gitkeep
+backend/public/uploads/*
+!backend/public/uploads/.gitkeep
 
 # Logs
 npm-debug.log*

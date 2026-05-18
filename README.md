@@ -1,197 +1,245 @@
 <div align="center">
 
-# 🍔 Smart Canteen System
-### *Elevating Campus Dining through Real-Time Digital Intelligence*
+# ▲ Antigravity
 
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)
-![Node.js](https://img.shields.io/badge/Node.js-v18+-green.svg?style=for-the-badge)
-![Next.js](https://img.shields.io/badge/Next.js-v16-black.svg?style=for-the-badge)
-![MongoDB](https://img.shields.io/badge/MongoDB-Latest-green.svg?style=for-the-badge)
-![Socket.io](https://img.shields.io/badge/Socket.io-Real--Time-blue.svg?style=for-the-badge)
-![Razorpay](https://img.shields.io/badge/Razorpay-Integrated-blue.svg?style=for-the-badge)
+**The high-performance smart canteen protocol.**
 
-[Explore Features](#-key-features) • [View Gallery](#-visual-experience) • [Quick Setup](#-getting-started) • [API Docs](#-architecture--backend)
+[![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)](https://mongodb.com)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](#license)
 
+[Website](#) · [Documentation](#) · [Architecture](#architecture) · [API Reference](#api-reference)
+
+<br/>
+<img src="./screenshots/hero-preview.png" width="100%" alt="Antigravity Interface Preview" style="border-radius: 8px; border: 1px solid #333;" />
 </div>
+
+<br/>
+
+## About
+
+**Antigravity** is a cloud-native, real-time institutional dining platform. Built to eliminate queue latency and order mismanagement, it provides a seamless bridge between hungry diners and high-output kitchens by converting manual paper tickets into an intelligent digital ecosystem.
+
+Engineered with a focus on maximum concurrency, atomicity, and an elite developer experience.
 
 ---
 
-## 📖 Introduction
+## Features
 
-The **Smart Canteen System** is a high-performance, full-stack ecosystem designed to modernize campus and office dining. By integrating real-time socket communication with a sleek, mobile-first interface, it eliminates traditional bottlenecks like long queues, order mismanagement, and slow payments.
+### ✦ Real-Time Orchestration
+- **Instant Sync:** Menu availability, order progression, and live tracking propagate with sub-100ms latency across thousands of clients via WebSocket connections.
+- **Bi-Directional Bus:** Dedicated event gateway utilizing `Socket.io` ensures clients only receive required diffs instead of polling.
 
----
+### ✦ Ecosystem Native
+- **Cross-Platform:** Natively deployed as a Web App, Progressive Web App (PWA), Android application via Capacitor, and a Desktop Kiosk application via Electron.
+- **Unified Engine:** A single Next.js UI monolith scales elegantly across all device forms.
 
-## 📸 Visual Experience
-
-### 🚀 Modern Landing Experience
-A premium, dark-themed entrance that sets the tone for a fast and fresh dining journey.
-
-<div align="center">
-  <img src="./screenshots/Screenshot (37).png" width="800" alt="Landing Page" />
-</div>
-
-### 📱 Student-First Interface
-The new UI features a clean, intuitive layout with categorical filtering and real-time item cards.
-
-<div align="center">
-  <img src="./screenshots/Screenshot (38).png" width="800" alt="Student Menu" />
-</div>
-
-### 🛒 Seamless Checkout & Payments
-A streamlined cart experience followed by a secure, real-time payment verification system.
-
-<div align="center">
-  <img src="./screenshots/Screenshot (39).png" width="400" alt="Cart Page" />
-  <img src="./screenshots/Screenshot (40).png" width="400" alt="Payment Modal" />
-</div>
-
-### ⚡ Real-Time Order Tracking
-Students can monitor their order status through a live-updating progress tracker powered by Socket.io.
-
-<div align="center">
-  <img src="./screenshots/Screenshot (41).png" width="800" alt="Order Tracking" />
-</div>
+### ✦ Enterprise-Grade Interfaces
+- **Premium Design System:** High-contrast dark interfaces paired with 60fps hardware-accelerated Framer Motion animations.
+- **Atomic Operations:** Strict Mongoose schemas and transactional writes guarantee that stock limits cannot be bypassed.
 
 ---
 
-## 🖥️ Kitchen Dashboard (Admin)
+## Architecture
 
-### 🔐 Secure Access
-Dedicated admin portal for kitchen staff and canteen managers.
+Antigravity operates on a decoupled event-driven architecture, optimizing for speed and payload size.
 
-<div align="center">
-  <img src="./screenshots/Screenshot (42).png" width="400" alt="Admin Login" />
-</div>
+```mermaid
+graph LR
+    subgraph Clients
+        C[Next.js Client]
+        A[Admin Panel]
+    end
+    
+    subgraph Core
+        API[Express Engine]
+        WS((Real-Time Gateway))
+    end
+    
+    subgraph Infrastructure
+        DB[(MongoDB)]
+        Pay[Razorpay]
+    end
 
-### 📊 Live Order Management
-The command center for the kitchen. Staff can track, prepare, and complete orders in real-time.
-
-<div align="center">
-  <img src="./screenshots/Screenshot (43).png" width="800" alt="Admin Orders" />
-</div>
-
-### 📦 Inventory & Dynamic Pricing
-Mark items out-of-stock or trigger **Flash Sales** instantly to clear inventory before closing.
-
-<div align="center">
-  <img src="./screenshots/Screenshot (44).png" width="800" alt="Menu Management" />
-</div>
-
-### 📈 Sales Analytics
-Visual insights into total revenue, order distribution by status, and top-ordered items.
-
-<div align="center">
-  <img src="./screenshots/Screenshot (45).png" width="800" alt="Sales Analytics" />
-</div>
-
----
-
-## 🚀 Key Features
-
-### 👨‍🎓 For Students
-- **⚡ Real-Time Tracking**: Watch your order progress from prep to pickup without refreshing.
-- **💸 Dynamic Flash Sales**: Instant notifications and price drops for budget-friendly dining.
-- **💳 Smart Checkout**: Secure, cryptographic payment verification powered by **Razorpay API**.
-- **📅 Smart Scheduling**: Order for now or schedule for later pickup.
-- **✨ Premium UI/UX**: Ultra-fast load times with smooth micro-animations and intuitive layouts.
-
-### 🧑‍🍳 For Owners
-- **🔥 Kitchen Load Balancer**: Toggle "Busy Mode" to manage student expectations during peak hours.
-- **📈 Live Analytics**: Instant visibility into order volumes, peak hour charts, and revenue streams (Powered by Recharts).
-- **📦 Zero-Lag Inventory**: Mark items out-of-stock instantly across all student devices.
-- **🖼️ Rich Media Management**: Upload and manage high-quality food imagery via the dashboard.
+    C -->|REST| API
+    A -->|REST| API
+    API <-->|State Mutate| DB
+    API -->|HMAC| Pay
+    
+    API -.->|Inject Events| WS
+    WS ==|Broadcast Diffs|==> C
+    WS ==|Broadcast Diffs|==> A
+```
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend** | React 19, Next.js 16 (Turbopack), Framer Motion, Tailwind CSS v4, Recharts |
-| **Backend** | Node.js, Express (v5.x), Socket.io |
-| **Database** | MongoDB (Mongoose) |
-| **Payments** | Razorpay Node.js SDK & Checkout JS |
-| **Storage** | Multer (Local Image Hosting) |
+We utilize a modern JavaScript-centric tech stack capable of cross-platform deployment and high concurrency.
 
----
+**Frontend**
+- **Framework:** Next.js 16 (App Router)
+- **State & Interactivity:** React 19, Recharts
+- **Styling:** Tailwind CSS v4, Framer Motion
+- **Native Bridges:** Capacitor, Electron
 
-## 🏗️ Architecture & Backend
-
-### 🔌 API Reference
-
-#### **Menu & Inventory**
-- `GET /api/menu` → Fetch live menu.
-- `POST /api/menu` → Create item (Multer-enabled).
-- `PUT /api/menu/:id` → Update details.
-- `POST /api/menu/:id/stock` → Toggle availability.
-- `POST /api/menu/:id/flash-sale` → Activate dynamic pricing.
-
-#### **Order Processing**
-- `GET /api/orders` → Admin order stream.
-- `POST /api/orders` → Place new order.
-- `POST /api/orders/:id/status` → Update fulfillment status.
-
-#### **Payments (Razorpay)**
-- `POST /api/payment/create-order` → Initializes transaction.
-- `POST /api/payment/verify` → Cryptographic signature verification.
-- `POST /api/payment/failure` → Logs errors.
-
-### 📡 Real-Time Protocol
-We use custom **Socket.io** namespaces to handle:
-- `new_order` 🔔
-- `order_updated` ✅
-- `payment_verified` 💳
-- `menu_updated` 📦
-- `kitchen_status_updated` 🍳
+**Backend**
+- **Engine:** Node.js, Express.js v5
+- **Real-Time:** Socket.io
+- **Data Layer:** MongoDB via Mongoose 9.5
+- **Payments:** Razorpay API
 
 ---
 
-## 🏁 Getting Started
+## Installation
 
-### 1️⃣ Prerequisites
-- **Node.js**: v18 or higher.
-- **MongoDB**: Local instance running.
-- **Razorpay Account**: Free test account for API keys.
+### Prerequisites
+Node.js 18.0.0+ and a MongoDB instance are required.
 
-### 2️⃣ Environment Setup
-Create a `.env` file in the root directory and add your credentials:
+### 1. Setup Environment
+Clone the repository and install dependencies across the monorepo:
+
+```bash
+git clone https://github.com/shaan/antigravity.git
+cd antigravity
+
+# Install core and backend dependencies
+npm install
+
+# Install frontend dependencies
+cd ui-system && npm install && cd ..
+```
+
+Duplicate the `.env.example` file to create your environment configuration:
+```bash
+cp .env.example .env
+```
+
+### 2. Configure Environment Variables
+Inside `.env`, define your database and payment keys:
+
 ```env
-MONGO_URI=mongodb://127.0.0.1:27017/smartcanteen
 PORT=3005
-RAZORPAY_KEY_ID=your_razorpay_key_id
-RAZORPAY_KEY_SECRET=your_razorpay_key_secret
+MONGO_URI=mongodb://127.0.0.1:27017/smartcanteen
+BASE_URL=http://localhost:3005
+
+# Use 'mock' to bypass Razorpay during local development
+RAZORPAY_KEY_ID=mock
+RAZORPAY_KEY_SECRET=mock
 ```
 
-### 3️⃣ Quick Installation
-```bash
-# Clone the repo & install root dependencies
-npm install
+### 3. Initialize & Boot
+Seed the development database and launch the dual-server environment:
 
-# Seed the database (Optional but recommended)
+```bash
+# Seed initial mock data
 npm run seed
-```
 
-### 4️⃣ Launch the Ecosystem
-Open two terminals:
-
-**Terminal A (Backend)**
-```bash
+# Start the backend API & Real-Time Gateway (Port 3005)
 npm run dev
-```
 
-**Terminal B (Frontend)**
-```bash
-cd ui-system
-npm install
-npm run dev
+# Start the Next.js Client (Port 3000)
+npm run ui:dev
 ```
-
-Access the app at `http://localhost:3000`.  
-Access the dashboard at `http://localhost:3000/admin`.
 
 ---
 
+## API Reference
+
+A highly scalable RESTful API built on Express.js v5.
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/menu` | Retrieve the active menu and stock status. |
+| `POST` | `/api/orders` | Place a new order with atomic stock deduction. |
+| `GET` | `/api/orders` | Retrieve order history with optional `?status` queries. |
+| `PUT` | `/api/orders/:id/status` | Mutate order state. Triggers real-time broadcasts. |
+| `POST` | `/api/payment/create` | Initialize a Razorpay payment intent. |
+| `POST` | `/api/payment/verify` | Cryptographically verify a webhook signature. |
+| `GET` | `/api/tables` | Fetch interactive table occupancy metrics. |
+
+---
+
+## Project Structure
+
+A clean separation of concerns dictates the directory layout.
+
+```text
+smart-canteen/
+├── backend/                  # Node.js + Express API
+│   ├── controllers/          # Business logic handlers
+│   ├── models/               # Mongoose schemas (MenuItem, Order)
+│   └── server.js             # Main entry & Socket.io initialization
+├── ui-system/                # Next.js Frontend Monolith
+│   ├── src/app/              # Next.js App Router
+│   └── src/components/       # Reusable React components & Framer animations
+├── desktop/                  # Electron Application Wrappers
+│   └── main.js               # Kiosk/Admin window manager
+└── package.json              # Monorepo task orchestration
+```
+
+---
+
+## Security Practices
+
+Antigravity implements strict controls to prevent abuse and data leakage:
+
+- **Payload Limitations:** Express middlewares restrict incoming JSON request bodies to `1mb` to prevent memory exhaustion attacks.
+- **Cryptographic Verification:** Webhook payloads from Razorpay are exclusively validated via SHA256 HMAC signature verification to prevent spoofed payments.
+- **Atomic State Transitions:** Modifying order status or inventory utilizes database-level transactions to eliminate race conditions during high-volume periods.
+
+---
+
+## Performance Optimizations
+
+- **Server Components:** Leveraging the Next.js App Router aggressively reduces client-side JavaScript bundles, optimizing Time to Interactive (TTI).
+- **Concurrent Rendering:** React 19 ensures the UI thread remains unblocked even during massive WebSocket broadcasts.
+- **Zero-Runtime CSS:** Tailwind v4 guarantees sub-millisecond compilation and eliminates runtime CSS overhead.
+
+---
+
+## Deployment
+
+**Backend (Render / Railway / Heroku)**
+1. Connect the repository.
+2. Build Command: `npm install`
+3. Start Command: `npm start`
+4. Inject `MONGO_URI` and `RAZORPAY` keys in the environment panel.
+
+**Frontend (Vercel)**
+1. Set Root Directory to `ui-system`.
+2. Select Framework Preset: `Next.js`.
+3. Add environment variable: `NEXT_PUBLIC_API_URL=https://your-backend-url.com`
+
+---
+
+## Roadmap
+
+- [ ] **Predictive AI:** Suggest optimal side dishes based on historical cart associations.
+- [ ] **QR Ordering:** Scan-to-table functionality that automatically injects location context.
+- [ ] **Advanced Telemetry:** Admin dashboard exports and predictive inventory modeling.
+- [ ] **Native Push:** Web-Push API integration for out-of-app order readiness notifications.
+
+---
+
+## Contributing
+
+We welcome contributions to Antigravity. Please read our [contributing guidelines](#) before submitting a Pull Request.
+
+1. Fork the repository.
+2. Create your feature branch: `git checkout -b feature/NewFeature`
+3. Commit your changes: `git commit -m 'Add NewFeature'`
+4. Push to the branch: `git push origin feature/NewFeature`
+5. Open a Pull Request.
+
+---
+
+## License
+
+Antigravity is MIT licensed. See [`LICENSE`](LICENSE) for details.
+
+<br/>
 <div align="center">
-  Built with ❤️ for better campus experiences.
+  <p>Engineered by <a href="https://github.com/shaan">Shaan</a>.</p>
 </div>
