@@ -60,9 +60,10 @@ function Card({
           <motion.div 
             initial={{ opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
-            className="glass px-4 py-2 rounded-2xl flex items-center gap-2 border border-white/20"
+            className="glass-vibrant px-4 py-2 rounded-2xl flex items-center gap-2 shadow-xl border border-white/20 whitespace-nowrap"
           >
-            <span className="text-xs md:text-sm font-black text-text-muted/80 uppercase tracking-widest">{time || "12m"}</span>
+            <span className="text-primary text-xs drop-shadow-sm">⏱</span>
+            <span className="text-sm md:text-base font-black text-text-main tracking-tight">{time || "12m"}</span>
           </motion.div>
         </div>
 
@@ -71,7 +72,7 @@ function Card({
       </div>
 
       {/* ─── Content Section ─── */}
-      <div className="p-8 flex flex-col gap-6">
+      <div className="p-6 md:p-8 flex flex-col gap-4 md:gap-6">
         <div className="flex justify-between items-start">
           <div className="flex-1 min-w-0 pr-4">
             <h3 className="text-xl font-black text-text-main leading-[1.1] tracking-tighter group-hover:text-primary transition-colors duration-300 italic">{title}</h3>
@@ -107,18 +108,18 @@ function Card({
           </div>
 
           {onAdd && (
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-2.5 sm:gap-4">
               <AnimatePresence mode="popLayout">
                 {quantity > 0 && (
                   <motion.div 
                     key="badge"
-                    initial={{ scale: 0.5, opacity: 0, x: 20 }}
+                    initial={{ scale: 0.5, opacity: 0, x: 10 }}
                     animate={{ scale: 1, opacity: 1, x: 0 }}
-                    exit={{ scale: 0.5, opacity: 0, x: 20 }}
-                    className="flex flex-col items-center"
+                    exit={{ scale: 0.5, opacity: 0, x: 10 }}
+                    className="flex flex-col items-center min-w-0"
                   >
-                    <span className="text-xs font-black text-primary uppercase tracking-[0.2em] mb-1">In Cart</span>
-                    <span className="text-sm font-black text-text-main italic">{quantity}x</span>
+                    <span className="text-[10px] sm:text-xs font-black text-primary uppercase tracking-wider mb-0.5 whitespace-nowrap">In Cart</span>
+                    <span className="text-xs sm:text-sm font-black text-text-main italic">{quantity}x</span>
                   </motion.div>
                 )}
               </AnimatePresence>

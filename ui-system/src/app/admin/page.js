@@ -249,7 +249,7 @@ export default function AdminDashboard() {
   const pendingCount = orders.filter((o) => o.status === "Pending").length;
   const totalRevenue = orders.reduce((sum, o) => sum + parseFloat(o.total.replace("₹", "")), 0);
   const itemFrequency = {};
-  orders.forEach((o) => o.items.forEach((i) => { itemFrequency[i.name] = (itemFrequency[i.name] || 0) + i.qty; }));
+  orders.forEach((o) => o.items.forEach((i) => { itemFrequency[i.name] = (itemFrequency[i.name] || 0) + i.quantity; }));
   const topItems = Object.entries(itemFrequency).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   const hourlyRevenue = Array.from({ length: 24 }, (_, i) => ({
@@ -454,14 +454,14 @@ export default function AdminDashboard() {
                           <div className="flex-1 space-y-3 mb-6 bg-secondary/30 rounded-xl p-4 border border-border/30">
                             {order.items.map((item, i) => (
                               <div key={i} className="flex justify-between text-sm">
-                                <span className="font-semibold"><span className="text-text-muted mr-2">{item.qty}x</span> {item.name}</span>
+                                <span className="font-semibold"><span className="text-text-muted mr-2">{item.quantity}x</span> {item.name}</span>
                               </div>
                             ))}
                           </div>
                           
                           <div className="flex gap-3 pt-4 border-t border-border/50">
-                            {order.status === "Pending" && <Button onClick={() => handleUpdateStatus(order.id, "Preparing")} className="flex-1 py-3 text-xs rounded-xl shadow-glow-subtle bg-primary text-white hover:brightness-110">Start Prep</Button>}
-                            {order.status === "Preparing" && <Button onClick={() => handleUpdateStatus(order.id, "Ready")} className="flex-1 py-3 text-xs rounded-xl shadow-[0_4px_14px_0_rgba(34,197,94,0.3)] bg-green-500 text-white hover:brightness-110 border-transparent">Mark Ready</Button>}
+                            {order.status === "Pending" && <Button onClick={() => handleUpdateStatus(order.id, "Preparing")} className="flex-1 py-3 text-xs rounded-xl shadow-glow-subtle !bg-primary !text-white hover:brightness-110">Start Prep</Button>}
+                            {order.status === "Preparing" && <Button onClick={() => handleUpdateStatus(order.id, "Ready")} className="flex-1 py-3 text-xs rounded-xl shadow-[0_4px_14px_0_rgba(34,197,94,0.3)] !bg-green-500 !text-white hover:brightness-110 border-transparent">Mark Ready</Button>}
                             {order.status === "Ready" && <Button onClick={() => handleUpdateStatus(order.id, "Completed")} className="flex-1 py-3 text-xs rounded-xl bg-text-main text-background hover:brightness-110">Complete</Button>}
                             {order.status === "Completed" && <div className="w-full text-center py-3 text-xs font-bold text-text-muted uppercase tracking-widest">Order Fulfilled</div>}
                           </div>
