@@ -157,7 +157,7 @@ export default function CartPage() {
         key: key_id,
         amount,
         currency,
-        name: 'Smart Canteen',
+        name: 'Luna Cafe',
         description: `Order #${orderId}`,
         order_id: razorpay_order_id,
         handler: async function (response) {
@@ -217,86 +217,86 @@ export default function CartPage() {
     <div className="min-h-screen bg-background pb-32 overflow-x-hidden">
       <Navbar />
 
-      <main className="container-premium pt-48 max-w-4xl">
-        <header className="mb-16">
-          <p className="text-sm md:text-base font-black text-primary uppercase tracking-[0.4em] mb-4">Checkout</p>
-          <h1 className="text-6xl font-black text-text-main tracking-tighter leading-none italic">Your Bag.</h1>
+      <main className="container-premium pt-20 sm:pt-28 max-w-3xl px-3 sm:px-6">
+        <header className="mb-6 sm:mb-10">
+          <p className="text-xs sm:text-sm font-black text-primary uppercase tracking-widest mb-1">Review & Checkout</p>
+          <div className="flex items-center justify-between">
+            <h1 className="text-3xl sm:text-4xl font-black text-text-main tracking-tight italic">Your Bag</h1>
+            <span className="bg-secondary px-3 py-1.5 rounded-xl text-xs font-bold text-text-muted">
+              {totalItemsCount} {totalItemsCount === 1 ? 'item' : 'items'}
+            </span>
+          </div>
         </header>
 
         {/* ─── Cart Items Section ─── */}
-        <section className="mb-20">
-          <div className="flex items-center justify-between mb-10 pb-6 border-b border-border/50">
-            <h2 className="text-xl font-black text-text-main tracking-tight italic">Selected Items</h2>
-            <span className="bg-secondary px-4 py-2 sm:py-3 rounded-xl text-xs md:text-sm font-black text-text-muted uppercase tracking-widest">{totalItemsCount} Items</span>
-          </div>
-
+        <section className="mb-8 sm:mb-10">
           <AnimatePresence mode="popLayout">
             {cartItems.length === 0 ? (
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-center py-24 bg-surface rounded-[3rem] border border-border/50 border-dashed"
+                className="text-center py-16 bg-surface rounded-3xl border border-border/50 border-dashed px-4"
               >
-                <span className="text-6xl mb-8 block opacity-60">🛒</span>
-                <h3 className="text-2xl font-black text-text-main mb-3 italic">Bag is Empty</h3>
-                <p className="text-text-muted mb-10 font-bold opacity-60">Looks like you haven't added anything yet.</p>
-                <Button onClick={() => router.push('/menu')} className="w-fit px-12 py-5 shadow-2xl">Start Browsing</Button>
+                <span className="text-5xl mb-4 block opacity-60">🛒</span>
+                <h3 className="text-xl font-black text-text-main mb-2 italic">Your bag is empty</h3>
+                <p className="text-text-muted text-xs sm:text-sm mb-6 font-bold opacity-70">Browse Luna Cafe's menu to add items.</p>
+                <Button onClick={() => router.push('/menu')} className="w-fit mx-auto px-8 py-3.5 shadow-xl text-xs sm:text-sm">Explore Menu</Button>
               </motion.div>
             ) : (
-              <div className="flex flex-col gap-6">
+              <div className="flex flex-col gap-3 sm:gap-4">
                 {cartItems.map((item) => (
                   <motion.div
                     key={item.id}
                     layout
-                    initial={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, x: -15 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    className="group bg-surface p-6 rounded-[2.5rem] border border-border/40 flex flex-col md:flex-row items-center gap-8 hover-elevate"
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    className="group bg-surface p-3.5 sm:p-5 rounded-2xl border border-border/40 flex items-center gap-3.5 sm:gap-5 shadow-sm"
                   >
-                    <div className="relative w-28 h-28 rounded-[2rem] overflow-hidden bg-secondary">
+                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-secondary shrink-0">
                       {item.image ? (
-                        <Image src={item.image} alt={item.title} fill className="object-cover group-hover:scale-110 transition-transform duration-700" />
+                        <Image src={item.image} alt={item.title} fill className="object-cover" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs md:text-sm font-black uppercase opacity-60">No Image</div>
+                        <div className="w-full h-full flex items-center justify-center text-[10px] font-bold uppercase opacity-50">No Img</div>
                       )}
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4 md:gap-0">
-                        <div>
-                          <h3 className="text-lg font-black text-text-main tracking-tight group-hover:text-primary transition-colors italic">{item.title}</h3>
-                          <p className="text-xs md:text-sm font-black text-text-muted uppercase tracking-[0.2em] mt-1 opacity-80">{item.subtitle}</p>
+                      <div className="flex justify-between items-start gap-2 mb-2">
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-black text-text-main tracking-tight truncate italic">{item.title}</h3>
+                          <p className="text-[10px] sm:text-xs font-semibold text-text-muted uppercase tracking-wider">{item.subtitle}</p>
                         </div>
-                        <span className="text-xl font-black text-text-main tracking-tighter italic">{item.price}</span>
+                        <span className="text-sm sm:text-base font-black text-primary tracking-tight shrink-0 italic">{item.price}</span>
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-6 bg-secondary/50 p-3 md:p-4 rounded-2xl border border-border/50">
+                        <div className="flex items-center gap-3 bg-secondary/60 p-1.5 rounded-xl border border-border/40">
                           <motion.button 
                             whileTap={{ scale: 0.8 }}
                             onClick={() => updateQuantity(item.id, -1)}
-                            className="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-text-main hover:bg-primary hover:text-white transition-all shadow-sm font-black"
+                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface flex items-center justify-center text-text-main font-black shadow-sm text-xs active:bg-primary active:text-white"
+                            aria-label="Decrease quantity"
                           >
                             -
                           </motion.button>
-                          <span className="text-sm font-black text-text-main w-6 text-center italic">{item.quantity}</span>
+                          <span className="text-xs sm:text-sm font-black text-text-main w-5 text-center">{item.quantity}</span>
                           <motion.button 
                             whileTap={{ scale: 0.8 }}
                             onClick={() => updateQuantity(item.id, 1)}
-                            className="w-10 h-10 rounded-xl bg-surface flex items-center justify-center text-text-main hover:bg-primary hover:text-white transition-all shadow-sm font-black"
+                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface flex items-center justify-center text-text-main font-black shadow-sm text-xs active:bg-primary active:text-white"
+                            aria-label="Increase quantity"
                           >
                             +
                           </motion.button>
                         </div>
                         
-                        <motion.button 
-                          whileHover={{ scale: 1.1, rotate: 5 }}
-                          whileTap={{ scale: 0.9 }}
+                        <button 
                           onClick={() => updateQuantity(item.id, -item.quantity)}
-                          className="text-xs md:text-sm font-black text-red-500/40 hover:text-red-500 uppercase tracking-widest transition-colors px-4 py-2"
+                          className="text-[11px] sm:text-xs font-bold text-red-500/70 hover:text-red-500 uppercase tracking-wider py-1 px-2"
                         >
                           Remove
-                        </motion.button>
+                        </button>
                       </div>
                     </div>
                   </motion.div>
@@ -306,95 +306,96 @@ export default function CartPage() {
           </AnimatePresence>
         </section>
 
-        {/* ─── Advanced Payment Selection ─── */}
-        <section className="mb-20">
-          <div className="flex items-center justify-between mb-10 pb-6 border-b border-border/50">
-            <h2 className="text-xl font-black text-text-main tracking-tight italic">Settlement</h2>
-            <p className="text-xs md:text-sm font-black text-text-muted uppercase tracking-widest">Select your preference</p>
-          </div>
+        {/* ─── Payment Method Selection ─── */}
+        {cartItems.length > 0 && (
+          <section className="mb-8">
+            <h2 className="text-base sm:text-lg font-black text-text-main tracking-tight mb-3 italic">Payment Method</h2>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              <motion.button 
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setPaymentMethod('Online')}
+                className={`p-3.5 sm:p-5 rounded-2xl border text-left transition-all ${paymentMethod === 'Online' ? 'border-primary bg-primary/10 text-text-main shadow-sm' : 'border-border/50 bg-surface text-text-muted'}`}
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-lg">💳</span>
+                  <span className="font-black text-xs sm:text-sm uppercase tracking-wider">Online Pay</span>
+                </div>
+                <p className="text-[10px] sm:text-xs font-semibold opacity-70">UPI • Cards • NetBanking</p>
+              </motion.button>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <motion.button 
-              whileHover={{ y: -5 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => setPaymentMethod('Online')}
-              className={`group flex items-center gap-8 p-10 rounded-[3rem] border transition-all duration-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50 hover-elevate ${paymentMethod === 'Online' ? 'border-primary bg-primary/5 text-text-main shadow-glow-subtle' : 'border-border/40 bg-surface text-text-muted hover:border-primary/20'}`}
-            >
-              <div className={`w-16 h-16 rounded-[1.5rem] flex items-center justify-center transition-all duration-500 ${paymentMethod === 'Online' ? 'bg-background/10 text-background rotate-[-10deg]' : 'bg-secondary text-text-muted group-hover:bg-primary/10 group-hover:text-primary'}`}>
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                </svg>
-              </div>
-              <div className="text-left">
-                <p className="font-black text-sm uppercase tracking-[0.3em]">Instant Pay</p>
-                <p className={`text-xs md:text-sm font-bold mt-2 tracking-widest ${paymentMethod === 'Online' ? 'opacity-80' : 'opacity-60'}`}>UPI • Cards • Wallets</p>
-              </div>
-            </motion.button>
-
-            <motion.button 
-              whileHover={{ y: -5 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => setPaymentMethod('Cash')}
-              className={`group flex items-center gap-8 p-10 rounded-[3rem] border transition-all duration-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50 hover-elevate ${paymentMethod === 'Cash' ? 'border-primary bg-primary/5 text-text-main shadow-glow-subtle' : 'border-border/40 bg-surface text-text-muted hover:border-primary/20'}`}
-            >
-              <div className={`w-16 h-16 rounded-[1.5rem] flex items-center justify-center transition-all duration-500 ${paymentMethod === 'Cash' ? 'bg-background/10 text-background rotate-[10deg]' : 'bg-secondary text-text-muted group-hover:bg-primary/10 group-hover:text-primary'}`}>
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-              </div>
-              <div className="text-left">
-                <p className="font-black text-sm uppercase tracking-[0.3em]">Counter</p>
-                <p className={`text-xs md:text-sm font-bold mt-2 tracking-widest ${paymentMethod === 'Cash' ? 'opacity-80' : 'opacity-60'}`}>Pay on Delivery</p>
-              </div>
-            </motion.button>
-          </div>
-        </section>
+              <motion.button 
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setPaymentMethod('Cash')}
+                className={`p-3.5 sm:p-5 rounded-2xl border text-left transition-all ${paymentMethod === 'Cash' ? 'border-primary bg-primary/10 text-text-main shadow-sm' : 'border-border/50 bg-surface text-text-muted'}`}
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-lg">💵</span>
+                  <span className="font-black text-xs sm:text-sm uppercase tracking-wider">Counter Pay</span>
+                </div>
+                <p className="text-[10px] sm:text-xs font-semibold opacity-70">Pay when picking up</p>
+              </motion.button>
+            </div>
+          </section>
+        )}
       </main>
 
-      {/* ─── Premium Bottom Summary ─── */}
-      <motion.form 
-        onSubmit={(e) => { e.preventDefault(); handlePlaceOrder(); }}
-        initial={{ y: 50, opacity: 0 }}
-        whileInView={{ y: 0, opacity: 1 }}
-        viewport={{ once: true }}
-        transition={{ type: "spring", stiffness: 300, damping: 30, delay: 0.2 }}
-        className="w-full max-w-3xl mx-auto glass border border-border/50 p-10 rounded-[3.5rem] shadow-2xl relative z-10 mb-32"
-      >
-        <div className="flex flex-col gap-10">
-          <div className="flex justify-between items-center px-4">
-            <div className="flex items-center gap-10">
-              <div className="flex flex-col">
-                <span className="text-xs md:text-sm font-black text-text-muted/90 uppercase tracking-[0.3em] mb-2">Net</span>
-                <span className="text-lg font-black text-text-main tracking-tighter italic">₹{subtotal.toFixed(2)}</span>
+      {/* ─── Premium Mobile-Optimized Order Summary ─── */}
+      {cartItems.length > 0 && (
+        <motion.form 
+          onSubmit={(e) => { e.preventDefault(); handlePlaceOrder(); }}
+          initial={{ y: 30, opacity: 0 }}
+          whileInView={{ y: 0, opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ type: "spring", stiffness: 300, damping: 30 }}
+          className="w-full max-w-3xl mx-auto glass border border-border/50 p-5 sm:p-8 rounded-3xl sm:rounded-[2.5rem] shadow-xl relative z-10 mb-28 sm:mb-32"
+        >
+          <div className="flex flex-col gap-5 sm:gap-6">
+            <div className="flex justify-between items-center pb-4 border-b border-border/40">
+              <div className="flex items-center gap-4 sm:gap-8">
+                <div className="flex flex-col">
+                  <span className="text-[10px] sm:text-xs font-black text-text-muted uppercase tracking-widest">Items ({itemCount})</span>
+                  <span className="text-sm sm:text-base font-bold text-text-main italic">₹{subtotal.toFixed(2)}</span>
+                </div>
+                <div className="w-px h-7 bg-border/60" />
+                <div className="flex flex-col">
+                  <span className="text-[10px] sm:text-xs font-black text-text-muted uppercase tracking-widest">Taxes (5%)</span>
+                  <span className="text-sm sm:text-base font-bold text-text-main italic">₹{taxes.toFixed(2)}</span>
+                </div>
               </div>
-              <div className="w-[1px] h-10 bg-border" />
-              <div className="flex flex-col">
-                <span className="text-xs md:text-sm font-black text-text-muted/90 uppercase tracking-[0.3em] mb-2">Service</span>
-                <span className="text-lg font-black text-text-main tracking-tighter italic">₹{taxes.toFixed(2)}</span>
+              <div className="flex flex-col items-end">
+                <span className="text-[10px] sm:text-xs font-black text-primary uppercase tracking-widest">Total Payable</span>
+                <span className="text-2xl sm:text-3xl md:text-4xl font-black text-text-main italic">₹{total.toFixed(2)}</span>
               </div>
             </div>
-            <div className="flex flex-col items-end">
-              <span className="text-sm md:text-base font-black text-primary uppercase tracking-[0.4em] mb-3">Total Payable</span>
-              <span className="text-5xl font-black text-text-main tracking-[0.02em] leading-none italic">₹{total.toFixed(2)}</span>
+            
+            <Button 
+              type="submit"
+              disabled={isProcessing || cartItems.length === 0} 
+              variant="primary" 
+              className="h-14 sm:h-16 text-base sm:text-lg font-black tracking-wide shadow-xl rounded-2xl sm:rounded-[1.75rem] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            >
+              {isProcessing ? (
+                <>
+                  <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Processing Order...</span>
+                </>
+              ) : (
+                <>
+                  <span>Place Order</span>
+                  <span className="opacity-70">•</span>
+                  <span>₹{total.toFixed(2)}</span>
+                </>
+              )}
+            </Button>
+            
+            <div className="flex justify-center items-center gap-3 opacity-60">
+              <span className="h-px w-6 bg-text-main" />
+              <p className="text-[10px] sm:text-xs text-text-muted font-bold uppercase tracking-widest">🔒 Secure Checkout • Luna Cafe</p>
+              <span className="h-px w-6 bg-text-main" />
             </div>
           </div>
-          
-          <Button 
-            type="submit"
-            disabled={isProcessing || cartItems.length === 0} 
-            variant="primary" 
-            className="py-6 text-lg shadow-2xl rounded-[2rem] active:scale-[0.98] transition-all"
-          >
-            {isProcessing ? 'Verifying Transaction...' : 'Complete Order'}
-          </Button>
-          
-          <div className="flex justify-center items-center gap-4 opacity-70">
-            <span className="h-px w-8 bg-text-main" />
-            <p className="text-xs text-text-main font-black uppercase tracking-[0.4em]">Encrypted Checkout</p>
-            <span className="h-px w-8 bg-text-main" />
-          </div>
-        </div>
-      </motion.form>
+        </motion.form>
+      )}
       <BottomNav />
     </div>
   );

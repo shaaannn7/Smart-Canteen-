@@ -99,7 +99,7 @@ export default function Preloader() {
               animate={{ y: 0, opacity: 1 }}
               className="text-xs md:text-sm font-bold text-primary tracking-[0.4em] uppercase"
             >
-              Smart Canteen
+              Luna Cafe
             </motion.p>
 
             {/* Transitioning Label */}

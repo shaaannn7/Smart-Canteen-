@@ -24,6 +24,7 @@ Thumbs.db
 # User Uploads
 backend/public/uploads/*
 !backend/public/uploads/.gitkeep
+!backend/public/uploads/*.png
 
 # Logs
 npm-debug.log*

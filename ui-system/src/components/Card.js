@@ -27,10 +27,10 @@ function Card({
         damping: 25,
         mass: 0.6
       }}
-      className={`group bg-surface rounded-[3rem] border border-border/40 overflow-hidden hover-elevate cursor-pointer ${className}`}
+      className={`group bg-surface rounded-3xl sm:rounded-[2.5rem] border border-border/40 overflow-hidden hover-elevate cursor-pointer ${className}`}
     >
       {/* ─── Image Canvas ─── */}
-      <div className="relative w-full h-64 bg-secondary overflow-hidden">
+      <div className="relative w-full h-44 sm:h-56 bg-secondary overflow-hidden">
         {image ? (
           <Image 
             src={image} 
@@ -47,23 +47,23 @@ function Card({
         )}
         
         {/* Floating Contextual Badges */}
-        <div className="absolute inset-x-0 top-0 p-6 flex justify-between items-start pointer-events-none z-10">
+        <div className="absolute inset-x-0 top-0 p-3 sm:p-5 flex justify-between items-start pointer-events-none z-10">
           <motion.div 
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
-            className="glass-vibrant px-4 py-2 rounded-2xl flex items-center gap-2 shadow-xl border border-white/20"
+            className="glass-vibrant px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md border border-white/20"
           >
-            <span className="text-primary text-xs drop-shadow-sm">★</span>
-            <span className="text-sm md:text-base font-black text-text-main tracking-tight">{rating || "4.8"}</span>
+            <span className="text-primary text-xs">★</span>
+            <span className="text-xs sm:text-sm font-black text-text-main tracking-tight">{rating || "4.8"}</span>
           </motion.div>
 
           <motion.div 
             initial={{ opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
-            className="glass-vibrant px-4 py-2 rounded-2xl flex items-center gap-2 shadow-xl border border-white/20 whitespace-nowrap"
+            className="glass-vibrant px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-md border border-white/20 whitespace-nowrap"
           >
-            <span className="text-primary text-xs drop-shadow-sm">⏱</span>
-            <span className="text-sm md:text-base font-black text-text-main tracking-tight">{time || "12m"}</span>
+            <span className="text-primary text-xs">⏱</span>
+            <span className="text-xs sm:text-sm font-black text-text-main tracking-tight">{time || "12m"}</span>
           </motion.div>
         </div>
 
@@ -72,79 +72,56 @@ function Card({
       </div>
 
       {/* ─── Content Section ─── */}
-      <div className="p-6 md:p-8 flex flex-col gap-4 md:gap-6">
+      <div className="p-4 sm:p-6 flex flex-col gap-3 sm:gap-5">
         <div className="flex justify-between items-start">
-          <div className="flex-1 min-w-0 pr-4">
-            <h3 className="text-xl font-black text-text-main leading-[1.1] tracking-tighter group-hover:text-primary transition-colors duration-300 italic">{title}</h3>
-            <div className="flex items-center gap-3 mt-3">
+          <div className="flex-1 min-w-0 pr-3">
+            <h3 className="text-base sm:text-lg font-black text-text-main leading-tight tracking-tight group-hover:text-primary transition-colors duration-300 italic">{title}</h3>
+            <div className="flex items-center gap-2 mt-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-primary/60 shadow-[0_0_8px_rgba(255,90,43,0.8)] animate-pulse" />
-              <p className="text-xs md:text-sm font-semibold text-text-muted uppercase tracking-[0.2em]">{subtitle}</p>
+              <p className="text-[10px] sm:text-xs font-semibold text-text-muted uppercase tracking-wider truncate">{subtitle}</p>
             </div>
           </div>
-          <div className="text-right flex flex-col items-end">
+          <div className="text-right flex flex-col items-end shrink-0">
             {oldPrice && (
               <motion.span 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 0.3 }}
-                className="text-sm md:text-base text-text-muted line-through font-black italic mb-1"
+                className="text-xs sm:text-sm text-text-muted line-through font-black italic mb-0.5"
               >
                 {oldPrice}
               </motion.span>
             )}
-            <span className="font-black text-text-main text-2xl tracking-tighter italic">
+            <span className="font-black text-text-main text-lg sm:text-xl tracking-tight italic text-primary">
               {price}
             </span>
           </div>
         </div>
         
-        <div className="flex items-center justify-between pt-2 border-t border-border/50">
+        <div className="flex items-center justify-between pt-2 border-t border-border/40">
           <div className="flex items-center min-w-0">
             {quantity === 0 ? (
-              <>
-                <div className="flex -space-x-2 shrink-0">
-                  {[1, 2, 3].map(i => (
-                    <div key={i} className="w-6 h-6 rounded-full border-2 border-surface bg-secondary flex items-center justify-center text-[8px] font-black overflow-hidden opacity-80">
-                      <div className="w-full h-full bg-gradient-to-br from-primary/20 to-indigo-500/20" />
-                    </div>
-                  ))}
-                </div>
-                <span className="pl-3 text-xs font-black text-text-muted/80 uppercase tracking-widest self-center truncate">Hot Now</span>
-              </>
+              <span className="text-[10px] sm:text-xs font-bold text-text-muted/80 uppercase tracking-wider truncate">Available</span>
             ) : (
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(255,90,43,0.8)] animate-pulse" />
-                <span className="text-[10px] sm:text-xs font-black text-primary uppercase tracking-wider self-center">Selected</span>
+                <span className="text-[10px] sm:text-xs font-black text-primary uppercase tracking-wider">{quantity} in cart</span>
               </div>
             )}
           </div>
 
           {onAdd && (
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              <AnimatePresence mode="popLayout">
-                {quantity > 0 && (
-                  <motion.div 
-                    key="badge"
-                    initial={{ scale: 0.5, opacity: 0, x: 10 }}
-                    animate={{ scale: 1, opacity: 1, x: 0 }}
-                    exit={{ scale: 0.5, opacity: 0, x: 10 }}
-                    className="flex flex-col items-center min-w-0"
-                  >
-                    <span className="text-[10px] sm:text-xs font-black text-primary uppercase tracking-wider mb-0.5 whitespace-nowrap">In Cart</span>
-                    <span className="text-xs sm:text-sm font-black text-text-main italic">{quantity}x</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
+            <div className="flex items-center gap-2 shrink-0">
               <motion.button
-                whileHover={{ scale: 1.1, rotate: 10 }}
-                whileTap={{ scale: 0.9, rotate: -10 }}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.9 }}
                 onClick={(e) => { 
                   e.stopPropagation(); 
                   onAdd(); 
                 }}
-                className="w-14 h-14 bg-text-main text-background rounded-[1.8rem] flex items-center justify-center shadow-lg group-hover:bg-primary hover-glow transition-all duration-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50"
+                className="w-10 h-10 sm:w-11 sm:h-11 bg-text-main text-background rounded-xl flex items-center justify-center shadow-md group-hover:bg-primary transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50"
+                aria-label={`Add ${title} to cart`}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
                 </svg>
               </motion.button>

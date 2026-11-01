@@ -15,13 +15,13 @@ const outfit = Outfit({
 });
 
 export const metadata = {
-  title: "Smart Canteen",
-  description: "Experience the future of campus dining",
+  title: "Luna Cafe",
+  description: "Experience the finest flavours at Luna Cafe",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Smart Canteen",
+    title: "Luna Cafe",
   },
 };
 

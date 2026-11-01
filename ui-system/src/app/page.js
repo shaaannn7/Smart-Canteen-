@@ -8,9 +8,9 @@ export default function LandingPage() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 text-center overflow-hidden">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-5 sm:p-8 text-center overflow-hidden">
       <motion.div 
-        initial={{ opacity: 0, scale: 0.8, y: 40 }}
+        initial={{ opacity: 0, scale: 0.8, y: 30 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ 
           type: "spring",
@@ -22,77 +22,77 @@ export default function LandingPage() {
       >
         <motion.div 
           animate={{ 
-            y: [0, -15, 0],
-            rotate: [0, 5, -5, 0]
+            y: [0, -10, 0],
+            rotate: [0, 4, -4, 0]
           }}
           transition={{ 
             duration: 5, 
             repeat: Infinity, 
             ease: "easeInOut" 
           }}
-          className="w-24 h-24 bg-primary/10 text-primary rounded-[2rem] flex items-center justify-center text-5xl mb-12 shadow-[0_20px_40px_rgba(255,87,34,0.15)] border border-primary/20 backdrop-blur-xl"
+          className="w-20 h-20 sm:w-24 sm:h-24 bg-primary/10 text-primary rounded-3xl flex items-center justify-center text-4xl sm:text-5xl mb-6 sm:mb-8 shadow-lg border border-primary/20 backdrop-blur-xl"
         >
-          🍔
+          ☕
         </motion.div>
         
         <motion.h1 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="text-6xl font-black text-text-main tracking-tighter mb-6 leading-none"
+          transition={{ delay: 0.15 }}
+          className="text-4xl sm:text-6xl font-black text-text-main tracking-tight mb-3 sm:mb-4 leading-none italic"
         >
-          Smart <span className="text-primary italic">Canteen</span>
+          Luna <span className="text-primary not-italic">Cafe</span>
         </motion.h1>
         
         <motion.p 
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="text-text-muted text-lg font-bold leading-tight mb-16 max-w-[300px] opacity-60"
+          transition={{ delay: 0.25 }}
+          className="text-text-muted text-sm sm:text-base font-semibold leading-relaxed mb-8 sm:mb-12 max-w-[280px] sm:max-w-xs opacity-80"
         >
-          Skip the queue. Order from your table and get notified when it's ready.
+          Order your favourites directly from your table. Fresh food, fast service.
         </motion.p>
 
-        <div className="w-full space-y-6">
+        <div className="w-full space-y-3.5 sm:space-y-4">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={{ opacity: 0, x: -15 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 }}
+            transition={{ delay: 0.35 }}
           >
             <Button 
               onClick={() => router.push('/map')} 
               variant="primary"
-              className="py-6 text-lg sm:text-xl rounded-[2rem]"
+              className="w-full h-14 sm:h-16 text-base sm:text-lg font-black rounded-2xl shadow-lg active:scale-98"
             >
-              Find a Table
+              Select Table & Dine In
             </Button>
           </motion.div>
           
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={{ opacity: 0, x: 15 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.5 }}
+            transition={{ delay: 0.45 }}
           >
             <Button 
               onClick={() => router.push('/menu')} 
               variant="secondary"
-              className="py-5 text-sm sm:text-base rounded-[2rem]"
+              className="w-full h-12 sm:h-14 text-sm sm:text-base font-bold rounded-2xl border border-border/70 active:scale-98"
             >
-              Browse Menu
+              Browse Menu Directly
             </Button>
           </motion.div>
           
           <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.7 }}
-            className="flex items-center justify-center gap-6 pt-8 pb-12"
+            transition={{ delay: 0.6 }}
+            className="flex items-center justify-center gap-4 pt-4 sm:pt-6"
           >
-            <span className="h-1 w-12 bg-border/50 rounded-full" />
-            <p className="text-xs md:text-sm text-text-muted font-black uppercase tracking-[0.4em] opacity-80">
-              Premium Dining
+            <span className="h-px w-8 bg-border/60" />
+            <p className="text-[11px] text-text-muted font-bold uppercase tracking-widest opacity-70">
+              Table-First Ordering
             </p>
-            <span className="h-1 w-12 bg-border/50 rounded-full" />
+            <span className="h-px w-8 bg-border/60" />
           </motion.div>
         </div>
       </motion.div>

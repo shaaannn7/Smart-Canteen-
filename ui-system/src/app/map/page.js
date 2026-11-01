@@ -67,25 +67,27 @@ function MapContent() {
   };
 
   return (
-    <main className="max-w-5xl mx-auto px-6 pt-40 pb-12 flex flex-col items-center">
+    <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-10 flex flex-col items-center">
       <motion.div 
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-center mb-10"
+        className="text-center mb-6"
       >
-        <h1 className="text-3xl font-black text-text-main tracking-tight mb-3">
-          Select Your <span className="text-primary">Table</span>
+        <span className="text-[10px] sm:text-xs font-black text-primary uppercase tracking-widest">Luna Cafe Dine-In</span>
+        <h1 className="text-2xl sm:text-3xl font-black text-text-main tracking-tight mt-1 mb-1.5 italic">
+          Select Your Table
         </h1>
-        <p className="text-text-muted text-sm font-medium max-w-[300px]">
-          Tap on an available table on the map to start your ordering experience.
+        <p className="text-text-muted text-xs sm:text-sm font-medium max-w-xs mx-auto">
+          Tap your table on the floorplan or choose below to place your order.
         </p>
       </motion.div>
 
+      {/* Interactive Map */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
+        initial={{ opacity: 0, scale: 0.98 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.1 }}
-        className="w-full flex justify-center mb-12"
+        className="w-full flex justify-center mb-6"
       >
         <CanteenMap 
           selectedTableId={selectedTable} 
@@ -94,35 +96,70 @@ function MapContent() {
         />
       </motion.div>
 
+      {/* Quick Mobile Table Selector (Easy Thumb Tap) */}
+      <div className="w-full max-w-md mb-6">
+        <p className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-2 text-center">Quick Select Table</p>
+        <div className="grid grid-cols-5 gap-2">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].map(tNum => {
+            const isSelected = selectedTable === tNum;
+            const statusObj = dynamicStatuses.find(d => d.id === tNum);
+            const isOccupied = statusObj?.status === 'occupied';
+
+            return (
+              <motion.button
+                key={tNum}
+                type="button"
+                whileTap={{ scale: isOccupied ? 1 : 0.92 }}
+                disabled={isOccupied}
+                onClick={() => handleTableSelect(tNum)}
+                className={`h-11 rounded-xl font-black text-xs transition-all flex flex-col items-center justify-center border ${
+                  isSelected 
+                    ? 'bg-primary text-white border-primary shadow-md scale-105' 
+                    : isOccupied 
+                    ? 'bg-secondary/40 text-text-muted/40 border-border/30 cursor-not-allowed'
+                    : 'bg-surface hover:bg-secondary text-text-main border-border/60'
+                }`}
+              >
+                <span>T{tNum}</span>
+                <span className="text-[9px] font-normal opacity-70 leading-none">
+                  {isOccupied ? 'Taken' : isSelected ? 'Chosen' : 'Free'}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Confirmation Card */}
       <motion.form 
         onSubmit={(e) => { e.preventDefault(); handleConfirm(); }}
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 15 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="w-full max-w-sm bg-surface rounded-[2rem] p-8 border border-border shadow-soft flex flex-col items-center"
+        transition={{ delay: 0.15 }}
+        className="w-full max-w-sm bg-surface rounded-3xl p-5 sm:p-6 border border-border/60 shadow-lg flex flex-col items-center"
       >
-        <div className="flex items-center gap-6 mb-8">
+        <div className="flex items-center justify-around w-full mb-5">
           <div className="text-center">
-            <p className="text-xs md:text-sm font-black text-text-muted uppercase tracking-[0.2em] mb-1">Your Selection</p>
-            <h3 className="text-3xl font-black text-primary">
-              {selectedTable ? `T${selectedTable}` : '--'}
+            <p className="text-[10px] font-black text-text-muted uppercase tracking-wider mb-0.5">Selected Table</p>
+            <h3 className="text-2xl sm:text-3xl font-black text-primary">
+              {selectedTable ? `Table ${selectedTable}` : '--'}
             </h3>
           </div>
-          <div className="h-10 w-px bg-border" />
+          <div className="h-8 w-px bg-border/60" />
           <div className="text-center">
-            <p className="text-xs md:text-sm font-black text-text-muted uppercase tracking-[0.2em] mb-1">Status</p>
-            <h3 className="text-sm font-bold text-text-main">
-              {selectedTable ? 'Ready to Order' : 'Please Select'}
+            <p className="text-[10px] font-black text-text-muted uppercase tracking-wider mb-0.5">Status</p>
+            <h3 className="text-xs sm:text-sm font-bold text-text-main">
+              {selectedTable ? 'Ready to Order' : 'Please Choose'}
             </h3>
           </div>
         </div>
 
         <Button 
           type="submit"
-          className="w-full py-4 text-base shadow-lg shadow-primary/20"
+          className="w-full h-13 sm:h-14 text-sm sm:text-base font-black shadow-md rounded-2xl active:scale-98"
           disabled={!selectedTable}
         >
-          {selectedTable ? 'Confirm & View Menu' : 'Select a Table'}
+          {selectedTable ? 'Confirm & View Luna Menu' : 'Select a Table Above'}
         </Button>
       </motion.form>
     </main>

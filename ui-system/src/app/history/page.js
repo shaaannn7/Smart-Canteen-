@@ -131,154 +131,135 @@ export default function HistoryPage() {
     <div className="min-h-screen bg-background pb-32 overflow-x-hidden">
       <Navbar />
       
-      {/* Sticky Header with Glassmorphism */}
-      <motion.div 
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        className="sticky top-[65px] glass z-40 px-6 py-10 border-b border-border/50 mb-12"
-      >
-        <div className="max-w-3xl mx-auto">
-          <motion.h1 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="text-5xl font-black text-text-main tracking-tighter leading-none"
-          >
+      {/* Header */}
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-20 sm:pt-28 pb-4 sm:pb-6">
+        <motion.div 
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <span className="text-[10px] sm:text-xs font-black text-primary uppercase tracking-widest">Luna Cafe</span>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-text-main tracking-tight leading-none italic mt-1">
             Order History
-          </motion.h1>
-          <motion.p 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-sm md:text-base font-black text-text-muted uppercase tracking-[0.3em] mt-4"
-          >
+          </h1>
+          <p className="text-xs sm:text-sm font-semibold text-text-muted mt-1 opacity-80">
             Track your past and active orders
-          </motion.p>
-        </div>
-      </motion.div>
+          </p>
+        </motion.div>
+      </div>
 
-      <main className="max-w-3xl mx-auto px-6">
+      <main className="max-w-3xl mx-auto px-4 sm:px-6">
         {/* Empty State */}
         {orders.length === 0 ? (
           <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="text-center py-24 bg-surface rounded-[3rem] border border-border/50 border-dashed"
+            className="text-center py-16 sm:py-24 bg-surface rounded-3xl sm:rounded-[2.5rem] border border-border/50 border-dashed p-6"
           >
             <motion.div 
-              animate={{ y: [0, -10, 0] }}
+              animate={{ y: [0, -8, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="text-6xl mb-8 opacity-60"
+              className="text-5xl sm:text-6xl mb-6 opacity-60"
             >
               📜
             </motion.div>
-            <h2 className="text-2xl font-black text-text-main mb-3 tracking-tight">No orders yet</h2>
-            <p className="text-sm text-text-muted mb-10 opacity-60">Your past orders will appear here.</p>
-            <Button onClick={() => router.push('/menu')} className="w-fit px-12 py-4 active:scale-95 transition-all">Order Something</Button>
+            <h2 className="text-xl sm:text-2xl font-black text-text-main mb-2 tracking-tight">No orders yet</h2>
+            <p className="text-xs sm:text-sm text-text-muted mb-8 opacity-70">Your recent orders will appear here.</p>
+            <Button onClick={() => router.push('/menu')} className="h-12 px-8 rounded-2xl active:scale-95 transition-all text-sm font-bold">Explore Menu</Button>
           </motion.div>
         ) : (
-          <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-4 sm:gap-6">
             {/* Animated List Entry */}
             <AnimatePresence mode="popLayout">
               {orders.map((order, idx) => (
                 <motion.div
                   key={order.id}
                   layout
-                  initial={{ opacity: 0, scale: 0.9, y: 30 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.9, y: 30 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ 
                     type: "spring", 
                     stiffness: 260, 
                     damping: 25,
-                    delay: idx * 0.05
+                    delay: idx * 0.04
                   }}
-                  whileHover={{ y: -8, scale: 1.01 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="bg-surface rounded-[2.5rem] border border-border/50 p-10 shadow-soft hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] hover:border-primary/20 transition-all cursor-pointer group relative overflow-hidden focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50"
+                  whileTap={{ scale: 0.99 }}
+                  className="bg-surface rounded-3xl sm:rounded-[2rem] border border-border/50 p-4 sm:p-6 shadow-sm hover:border-primary/20 transition-all cursor-pointer group relative overflow-hidden focus-visible:outline-none"
                   onClick={() => router.push(`/order?id=${order.id}`)}
                   tabIndex={0}
                   onKeyDown={(e) => { if(e.key === 'Enter') router.push(`/order?id=${order.id}`) }}
                 >
                   {/* Status Progress Bar */}
-                  <div className="absolute top-0 left-0 w-full h-1.5 bg-secondary/50">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-secondary/50">
                     <motion.div 
                       initial={{ width: 0 }}
                       animate={{ width: getProgressWidth(order.order_status).split(' ')[0] }}
-                      transition={{ duration: 1.5, ease: [0.2, 0.8, 0.2, 1], delay: 0.5 + idx * 0.1 }}
+                      transition={{ duration: 1.2, ease: [0.2, 0.8, 0.2, 1], delay: 0.2 + idx * 0.05 }}
                       className={`h-full ${getProgressWidth(order.order_status).split(' ')[1]}`} 
                     />
                   </div>
 
-                  <div className="flex justify-between items-start mb-10">
+                  <div className="flex justify-between items-start mb-4 gap-2">
                     <div>
-                      <p className="text-xs md:text-sm font-black text-text-muted uppercase tracking-[0.3em] mb-3">Order #{order.id.slice(-6)}</p>
-                      <h3 className="text-2xl font-black text-text-main tracking-tighter italic">
+                      <p className="text-[10px] sm:text-xs font-black text-text-muted uppercase tracking-wider mb-1">#{order.id.slice(-6)}</p>
+                      <h3 className="text-base sm:text-lg font-black text-text-main tracking-tight italic">
                         {new Date(order.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                        <span className="text-sm font-bold not-italic opacity-80 ml-3 uppercase tracking-widest">
+                        <span className="text-xs font-normal opacity-70 ml-2 not-italic">
                           {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </span>
                       </h3>
                     </div>
                     {/* Dynamic Status Badges */}
-                    <div className="flex flex-col gap-3 items-end">
+                    <div className="flex flex-col gap-1.5 items-end">
                       <motion.span 
                         layout
-                        className={`px-5 py-2 rounded-xl text-xs md:text-sm font-black uppercase tracking-widest border-2 flex items-center gap-2.5 shadow-sm ${getStatusColor(order.order_status)}`}
+                        className={`px-3 py-1 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider border flex items-center gap-1.5 shadow-xs ${getStatusColor(order.order_status)}`}
                       >
-                        <span className={`w-2 h-2 rounded-full ${order.order_status === 'Ready' || order.order_status === 'Preparing' ? 'animate-pulse bg-current' : 'bg-current opacity-80'}`} />
+                        <span className={`w-1.5 h-1.5 rounded-full ${order.order_status === 'Ready' || order.order_status === 'Preparing' ? 'animate-pulse bg-current' : 'bg-current opacity-80'}`} />
                         {order.order_status}
                       </motion.span>
-                      <span className={`px-4 py-2 sm:py-3 rounded-lg text-xs font-black uppercase tracking-widest border ${order.payment_status === 'Paid' ? 'bg-green-500/5 text-green-600 border-green-500/20' : 'bg-amber-500/5 text-amber-600 border-amber-500/20'}`}>
-                        {order.payment_status === 'Paid' ? 'Payment Verified' : 'Payment Pending'}
+                      <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${order.payment_status === 'Paid' ? 'bg-green-500/10 text-green-600 border-green-500/20' : 'bg-amber-500/10 text-amber-600 border-amber-500/20'}`}>
+                        {order.payment_status === 'Paid' ? 'Paid' : 'Pending'}
                       </span>
                     </div>
                   </div>
 
                   {/* Clean Item List */}
-                  <div className="flex flex-col gap-4 mb-10 border-l-4 border-secondary/50 pl-8">
+                  <div className="flex flex-col gap-2 mb-4 border-l-2 border-secondary pl-3 sm:pl-4">
                     {order.items.slice(0, 3).map((item, idx) => (
-                      <div key={idx} className="flex justify-between items-center group/item">
-                        <span className="text-base font-bold text-text-main tracking-tight group-hover/item:text-primary transition-colors">
-                          <span className="opacity-70 mr-3">{item.quantity}x</span> {item.name}
+                      <div key={idx} className="flex justify-between items-center text-xs sm:text-sm">
+                        <span className="font-medium text-text-main truncate max-w-[200px] sm:max-w-none">
+                          <span className="font-bold opacity-70 mr-1.5">{item.quantity}x</span> {item.name}
                         </span>
-                        <span className="text-xs font-black text-text-muted/80 tracking-tighter italic">₹{(item.price * item.quantity).toFixed(2)}</span>
+                        <span className="font-bold text-text-muted italic ml-2">₹{(item.price * item.quantity).toFixed(2)}</span>
                       </div>
                     ))}
                     {order.items.length > 3 && (
-                      <motion.p 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="text-xs md:text-sm font-black text-text-muted uppercase tracking-[0.2em] mt-3 bg-secondary/30 w-fit px-3 py-1 rounded-lg"
-                      >
-                        + {order.items.length - 3} more items
-                      </motion.p>
+                      <p className="text-[10px] sm:text-xs font-bold text-text-muted uppercase tracking-wider bg-secondary/40 w-fit px-2 py-0.5 rounded mt-1">
+                        + {order.items.length - 3} more
+                      </p>
                     )}
                   </div>
 
                   {/* Order Footer with Actions */}
-                  <div className="flex justify-between items-end pt-10 border-t border-border/50">
+                  <div className="flex justify-between items-center pt-3 border-t border-border/40">
                     <div className="flex flex-col">
-                      <span className="text-xs md:text-sm font-black text-text-muted/80 uppercase tracking-[0.2em] mb-2">Total Amount</span>
-                      <span className="text-4xl font-black text-primary tracking-tighter italic">₹{order.total_price.toFixed(2)}</span>
+                      <span className="text-[10px] font-black text-text-muted uppercase tracking-wider">Total</span>
+                      <span className="text-xl sm:text-2xl font-black text-primary tracking-tight italic">₹{order.total_price.toFixed(2)}</span>
                     </div>
                     
-                    <div className="flex items-center gap-4">
-                      <motion.button 
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <button 
                         onClick={(e) => { e.stopPropagation(); handleReorder(order); }}
-                        className="bg-secondary/50 hover:bg-text-main hover:text-background text-text-main px-8 py-4 rounded-2xl text-xs md:text-sm font-black uppercase tracking-[0.3em] transition-all shadow-soft border border-border/50 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50"
+                        className="bg-secondary hover:bg-text-main hover:text-background text-text-main px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all border border-border/50 active:scale-95"
                       >
                         Reorder
-                      </motion.button>
-                      <motion.div 
-                        whileHover={{ x: 5 }}
-                        className="w-14 h-14 rounded-2xl bg-secondary/50 flex items-center justify-center text-text-muted group-hover:bg-primary group-hover:text-white transition-all shadow-soft border border-border/50"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
+                      </button>
+                      <div className="w-9 h-9 rounded-xl bg-secondary flex items-center justify-center text-text-muted group-hover:bg-primary group-hover:text-white transition-all border border-border/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
                         </svg>
-                      </motion.div>
+                      </div>
                     </div>
                   </div>
                 </motion.div>

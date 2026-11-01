@@ -5,8 +5,8 @@ const Order = require('../backend/models/Order');
 
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/smartcanteen';
 
-// --- SEEDING LOGIC ---
-// Connects to MongoDB and inserts initial dummy food items for testing
+// --- LUNA CAFE SEEDING LOGIC ---
+// Connects to MongoDB and inserts Luna Cafe menu items
 
 mongoose.connect(MONGO_URI)
   .then(async () => {
@@ -20,58 +20,75 @@ mongoose.connect(MONGO_URI)
         // Ignore drop errors if collections don't exist
     }
 
-    const dummyItems = [
-        // SNACKS
-        { name: "Crispy Samosa", price: 15, category: "Snacks", rating: 4.8, prepTime: "5 mins", tags: ["Bestseller", "Quick"], image_url: "/uploads/crispy_samosa.png" },
-        { name: "Indori Poha", price: 25, category: "Snacks", rating: 4.6, prepTime: "5 mins", tags: ["Healthy", "Quick"], image_url: "/uploads/indori_poha.png" },
-        { name: "Masala Vada Pav", price: 20, category: "Snacks", rating: 4.7, prepTime: "3 mins", tags: ["Bestseller", "Spicy"], image_url: "/uploads/masala_vada_pav.png" },
-        { name: "Bombay Sandwich", price: 45, category: "Snacks", rating: 4.4, prepTime: "8 mins", tags: ["Classic"], image_url: "/uploads/bombay_sandwich.png" },
-        { name: "Classic Fries", price: 50, category: "Snacks", rating: 4.2, prepTime: "10 mins", tags: ["Kids Favorite"], image_url: "/uploads/classic_fries.png" },
-        { name: "Masala Tea", price: 10, category: "Snacks", rating: 4.9, prepTime: "2 mins", tags: ["Essential"], image_url: "/uploads/masala_tea.png" },
+    const lunaMenuItems = [
+        // ── BIRYANI ──────────────────────────────────────────────
+        { name: "Veg Biryani", price: 60, category: "Biryani", rating: 4.7, prepTime: "20 mins", tags: ["Bestseller", "Filling"], image_url: "/uploads/veg_biryani.png" },
+        { name: "Paneer Biryani", price: 90, category: "Biryani", rating: 4.8, prepTime: "20 mins", tags: ["Bestseller", "Protein Rich"], image_url: "/uploads/paneer_biryani.png" },
 
-        // MEALS
-        { name: "Standard Veg Thali", price: 90, category: "Meals", rating: 4.5, prepTime: "15 mins", tags: ["Full Meal"], image_url: "/uploads/veg_thali.png" },
-        { name: "Dal Khichdi", price: 60, category: "Meals", rating: 4.7, prepTime: "12 mins", tags: ["Light", "Healthy"], image_url: "/uploads/dal_khichdi.png" },
-        { name: "Paneer Rice Bowl", price: 100, category: "Meals", rating: 4.6, prepTime: "15 mins", tags: ["Protein Rich"], image_url: "/uploads/paneer_rice_bowl.png" },
-        { name: "Rajma Chawal", price: 75, category: "Meals", rating: 4.8, prepTime: "10 mins", tags: ["Bestseller", "Comfort"], image_url: "/uploads/rajma_chawal.png" },
-        { name: "Chole Bhature", price: 80, category: "Meals", rating: 4.7, prepTime: "15 mins", tags: ["Hearty"], image_url: "/uploads/chole_bhature.png" },
-        { name: "Egg Curry Meal", price: 90, category: "Meals", rating: 4.4, prepTime: "15 mins", tags: ["Protein Plus"], image_url: "/uploads/egg_curry_meal.png" },
+        // ── MAGGI ─────────────────────────────────────────────────
+        { name: "Veg Maggi", price: 20, category: "Maggi", rating: 4.5, prepTime: "8 mins", tags: ["Quick", "Budget"], image_url: "/uploads/veg_maggi.png" },
+        { name: "Cheese Paneer Maggi", price: 30, category: "Maggi", rating: 4.6, prepTime: "10 mins", tags: ["Cheesy", "Popular"], image_url: "/uploads/cheese_paneer_maggi.png" },
 
-        // FAST FOOD
-        { name: "Cheesy Veg Burger", price: 55, category: "Fast Food", rating: 4.3, prepTime: "10 mins", tags: ["Popular"], image_url: "/uploads/cheesy_veg_burger.png" },
-        { name: "Personal Veg Pizza", price: 99, category: "Fast Food", rating: 4.5, prepTime: "20 mins", tags: ["Treat"], image_url: "/uploads/veg_pizza.png" },
-        { name: "Veg Hakka Noodles", price: 70, category: "Fast Food", rating: 4.4, prepTime: "12 mins", tags: ["Quick"], image_url: "/uploads/veg_hakka_noodles.png" },
-        { name: "Steamed Momos (6pc)", price: 40, category: "Fast Food", rating: 4.6, prepTime: "8 mins", tags: ["Light Snack"], image_url: "/uploads/steamed_momos.png" },
-        { name: "Schezwan Roll", price: 60, category: "Fast Food", rating: 4.2, prepTime: "10 mins", tags: ["Spicy"], image_url: "/uploads/schezwan_roll.png" },
-        { name: "Creamy White Pasta", price: 85, category: "Fast Food", rating: 4.3, prepTime: "15 mins", tags: ["Cheesy"], image_url: "/uploads/veg_hakka_noodles.png" },
+        // ── MANCHURIAN / STARTERS ─────────────────────────────────
+        { name: "Chilli Potato", price: 90, category: "Starters", rating: 4.7, prepTime: "12 mins", tags: ["Spicy", "Popular"], image_url: "/uploads/chilli_potato.png" },
+        { name: "Honey Chilli Potato", price: 99, category: "Starters", rating: 4.8, prepTime: "12 mins", tags: ["Sweet & Spicy", "Bestseller"], image_url: "/uploads/honey_chilli_potato.png" },
 
-        // HEALTHY
-        { name: "Fresh Fruit Bowl", price: 50, category: "Healthy", rating: 4.8, prepTime: "5 mins", tags: ["Vitamins", "Fresh"], image_url: "/uploads/veg_thali.png" },
-        { name: "Sprout Salad", price: 35, category: "Healthy", rating: 4.6, prepTime: "5 mins", tags: ["High Protein"], image_url: "/uploads/indori_poha.png" },
-        { name: "Oats with Berries", price: 40, category: "Healthy", rating: 4.5, prepTime: "7 mins", tags: ["Fiber Rich"], image_url: "/uploads/paneer_rice_bowl.png" },
-        { name: "Grilled Veggie Platter", price: 70, category: "Healthy", rating: 4.4, prepTime: "15 mins", tags: ["Keto Friendly"], image_url: "/uploads/veg_pizza.png" },
-        { name: "Mixed Veg Clear Soup", price: 40, category: "Healthy", rating: 4.7, prepTime: "10 mins", tags: ["Low Calorie"], image_url: "/uploads/dal_khichdi.png" },
-        { name: "Lemon Green Tea", price: 20, category: "Healthy", rating: 4.5, prepTime: "2 mins", tags: ["Antioxidant"], image_url: "/uploads/masala_tea.png" },
+        // ── NOODLES ───────────────────────────────────────────────
+        { name: "Veg Chowmein", price: 120, category: "Noodles", rating: 4.6, prepTime: "15 mins", tags: ["Classic", "Indo-Chinese"], image_url: "/uploads/veg_chowmein.png" },
+        { name: "Schezwan Chowmein", price: 149, category: "Noodles", rating: 4.7, prepTime: "15 mins", tags: ["Spicy", "Bestseller"], image_url: "/uploads/schezwan_chowmein.png" },
 
-        // DRINKS
-        { name: "Cold Coffee", price: 40, category: "Drinks", rating: 4.6, prepTime: "5 mins", tags: ["Refreshing"], image_url: "/uploads/masala_tea.png" },
-        { name: "Mango Lassi", price: 35, category: "Drinks", rating: 4.8, prepTime: "5 mins", tags: ["Traditional"], image_url: "/uploads/masala_tea.png" },
-        { name: "Fresh Lime Soda", price: 30, category: "Drinks", rating: 4.7, prepTime: "3 mins", tags: ["Quick"], image_url: "/uploads/masala_tea.png" },
-        { name: "Iced Oreo Shake", price: 65, category: "Drinks", rating: 4.4, prepTime: "8 mins", tags: ["Sweet Treat"], image_url: "/uploads/masala_tea.png" },
-        { name: "Masala Coke", price: 25, category: "Drinks", rating: 4.5, prepTime: "2 mins", tags: ["Tangy"], image_url: "/uploads/masala_tea.png" },
-        { name: "Spiced Buttermilk", price: 15, category: "Drinks", rating: 4.9, prepTime: "2 mins", tags: ["Probiotic"], image_url: "/uploads/masala_tea.png" },
+        // ── ROLLS ─────────────────────────────────────────────────
+        { name: "Veg Roll", price: 60, category: "Rolls", rating: 4.4, prepTime: "8 mins", tags: ["Quick", "Street Food"], image_url: "/uploads/veg_roll.png" },
+        { name: "Paneer Roll", price: 80, category: "Rolls", rating: 4.6, prepTime: "10 mins", tags: ["Popular", "Protein"], image_url: "/uploads/paneer_roll.png" },
+        { name: "Cheese Spring Roll", price: 90, category: "Rolls", rating: 4.5, prepTime: "10 mins", tags: ["Cheesy", "Crispy"], image_url: "/uploads/cheese_spring_roll.png" },
 
-        // COMBO MEALS
-        { name: "Burger & Fries Combo", price: 90, category: "Combo Meals", rating: 4.6, prepTime: "12 mins", tags: ["Value Deal"], image_url: "/uploads/cheesy_veg_burger.png" },
-        { name: "Thali with Lassi", price: 100, category: "Combo Meals", rating: 4.8, prepTime: "15 mins", tags: ["Best Seller"], image_url: "/uploads/veg_thali.png" },
-        { name: "Pizza & Drink Combo", price: 100, category: "Combo Meals", rating: 4.5, prepTime: "20 mins", tags: ["Party Pack"], image_url: "/uploads/veg_pizza.png" },
-        { name: "Indo-Chinese Combo", price: 95, category: "Combo Meals", rating: 4.4, prepTime: "15 mins", tags: ["Exotic"], image_url: "/uploads/veg_hakka_noodles.png" },
-        { name: "Sandwich & Coffee", price: 75, category: "Combo Meals", rating: 4.7, prepTime: "10 mins", tags: ["Breakfast Deal"], image_url: "/uploads/bombay_sandwich.png" }
+        // ── PATTIES ───────────────────────────────────────────────
+        { name: "Aloo Patties", price: 25, category: "Patties", rating: 4.3, prepTime: "5 mins", tags: ["Quick", "Budget"], image_url: "/uploads/aloo_patties.png" },
+
+        // ── MOMOS ─────────────────────────────────────────────────
+        { name: "Steam Momos", price: 60, category: "Momos", rating: 4.7, prepTime: "15 mins", tags: ["Healthy", "Popular"], image_url: "/uploads/steam_momos.png" },
+        { name: "Kurkure Momos", price: 70, category: "Momos", rating: 4.8, prepTime: "15 mins", tags: ["Crispy", "Bestseller"], image_url: "/uploads/kurkure_momos.png" },
+        { name: "Paneer Momos", price: 80, category: "Momos", rating: 4.6, prepTime: "15 mins", tags: ["Protein Rich"], image_url: "/uploads/paneer_momos.png" },
+
+        // ── BURGERS ───────────────────────────────────────────────
+        { name: "Veg Burger", price: 80, category: "Burgers", rating: 4.4, prepTime: "10 mins", tags: ["Classic"], image_url: "/uploads/veg_burger.png" },
+        { name: "Cheese Burger", price: 70, category: "Burgers", rating: 4.5, prepTime: "10 mins", tags: ["Cheesy", "Popular"], image_url: "/uploads/cheese_burger.png" },
+        { name: "Cheese Paneer Burger", price: 90, category: "Burgers", rating: 4.7, prepTime: "12 mins", tags: ["Bestseller", "Loaded"], image_url: "/uploads/cheese_paneer_burger.png" },
+
+        // ── SANDWICHES ────────────────────────────────────────────
+        { name: "Veg Sandwich", price: 60, category: "Sandwiches", rating: 4.3, prepTime: "8 mins", tags: ["Classic", "Quick"], image_url: "/uploads/veg_sandwich.png" },
+        { name: "Luna Special Sandwich", price: 150, category: "Sandwiches", rating: 4.9, prepTime: "12 mins", tags: ["Signature", "Loaded"], image_url: "/uploads/luna_special_sandwich.png" },
+
+        // ── PIZZA ─────────────────────────────────────────────────
+        { name: "Classic Margarita", price: 120, category: "Pizza", rating: 4.5, prepTime: "20 mins", tags: ["Classic", "Veg"], image_url: "/uploads/classic_margarita.png" },
+        { name: "Paneer Pizza", price: 190, category: "Pizza", rating: 4.7, prepTime: "20 mins", tags: ["Popular", "Indian Fusion"], image_url: "/uploads/paneer_pizza.png" },
+        { name: "Luna Special Pizza", price: 299, category: "Pizza", rating: 4.9, prepTime: "25 mins", tags: ["Signature", "Supreme", "Must Try"], image_url: "/uploads/luna_special_pizza.png" },
+
+        // ── WRAPS ─────────────────────────────────────────────────
+        { name: "Veg Wrap", price: 80, category: "Wraps", rating: 4.3, prepTime: "8 mins", tags: ["Quick", "Healthy"], image_url: "/uploads/veg_wrap.png" },
+        { name: "Paneer Wrap", price: 100, category: "Wraps", rating: 4.6, prepTime: "10 mins", tags: ["Popular", "Protein"], image_url: "/uploads/paneer_wrap.png" },
+
+        // ── GARLIC BREAD ──────────────────────────────────────────
+        { name: "Cheese Garlic Bread", price: 80, category: "Garlic Bread", rating: 4.6, prepTime: "10 mins", tags: ["Cheesy", "Crispy"], image_url: "/uploads/cheese_garlic_bread.png" },
+
+        // ── FRIES ─────────────────────────────────────────────────
+        { name: "Salted Fries", price: 70, category: "Fries", rating: 4.4, prepTime: "8 mins", tags: ["Classic", "Crispy"], image_url: "/uploads/salted_fries.png" },
+        { name: "Peri Peri Fries", price: 90, category: "Fries", rating: 4.7, prepTime: "8 mins", tags: ["Spicy", "Bestseller"], image_url: "/uploads/peri_peri_fries.png" },
+
+        // ── SHAKES ────────────────────────────────────────────────
+        { name: "Cold Coffee Shake", price: 70, category: "Shakes", rating: 4.6, prepTime: "5 mins", tags: ["Refreshing", "Popular"], image_url: "/uploads/cold_coffee_shake.png" },
+        { name: "Chocolate Shake", price: 80, category: "Shakes", rating: 4.7, prepTime: "5 mins", tags: ["Sweet", "Creamy"], image_url: "/uploads/chocolate_shake.png" },
+
+        // ── TEA & COFFEE ──────────────────────────────────────────
+        { name: "Masala Chai", price: 8, category: "Tea & Coffee", rating: 4.8, prepTime: "3 mins", tags: ["Essential", "Hot"], image_url: "/uploads/masala_chai.png" },
+        { name: "Hot Coffee", price: 30, category: "Tea & Coffee", rating: 4.5, prepTime: "3 mins", tags: ["Energising"], image_url: "/uploads/hot_coffee.png" },
     ];
 
-    await MenuItem.insertMany(dummyItems);
-    console.log("Database seeded successfully with dummy menu items.");
-    
-    mongoose.connection.close();
+    await MenuItem.insertMany(lunaMenuItems);
+    console.log(`✓ Luna Cafe menu seeded successfully — ${lunaMenuItems.length} items added.`);
+    await mongoose.disconnect();
   })
-  .catch(err => console.error('MongoDB connection error:', err));
+  .catch(err => {
+    console.error('Error seeding Luna Cafe menu:', err.message);
+    process.exit(1);
+  });

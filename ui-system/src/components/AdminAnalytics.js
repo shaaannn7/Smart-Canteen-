@@ -53,48 +53,47 @@ export default function AdminAnalytics({ totalRevenue, orders, menuItems, pendin
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      className="space-y-10"
+      className="space-y-6 md:space-y-8"
     >
       {/* ─── Level 01: Key Performance Indicators ─── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         {[
           { label: "Total Revenue", val: totalRevenue, prefix: "₹", decimals: 2, icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           ), color: "text-green-500", bg: "bg-green-500/10" },
           { label: "Total Orders", val: orders.length, icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+            <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
           ), color: "text-blue-500", bg: "bg-blue-500/10" },
           { label: "Active Items", val: menuItems.length, icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
+            <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
           ), color: "text-primary", bg: "bg-primary/10" },
           { label: "Pending Orders", val: pendingCount, icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           ), color: "text-amber-500", bg: "bg-amber-500/10" }
         ].map((stat, i) => (
           <motion.div 
             key={i}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.1 }}
-            whileHover={{ y: -5, scale: 1.02 }}
-            className="bg-surface border border-border rounded-[2.5rem] p-8 shadow-soft group hover:shadow-2xl hover:border-primary/20 transition-all cursor-default relative overflow-hidden"
+            transition={{ delay: i * 0.08 }}
+            className="bg-surface border border-border/50 rounded-3xl p-5 md:p-6 shadow-sm hover:border-primary/20 transition-all cursor-default relative overflow-hidden"
           >
             {/* Background Accent */}
-            <div className={`absolute top-0 right-0 w-32 h-32 ${stat.bg} opacity-60 rounded-bl-[5rem] -mr-8 -mt-8 transition-transform group-hover:scale-110`} />
+            <div className={`absolute top-0 right-0 w-24 h-24 ${stat.bg} opacity-50 rounded-bl-[4rem] -mr-6 -mt-6`} />
             
-            <div className="flex justify-between items-start mb-6">
-              <div className={`w-14 h-14 ${stat.bg} ${stat.color} rounded-2xl flex items-center justify-center shadow-inner border border-white/10`}>
+            <div className="flex justify-between items-start mb-4">
+              <div className={`w-11 h-11 md:w-12 md:h-12 ${stat.bg} ${stat.color} rounded-2xl flex items-center justify-center shadow-inner border border-white/10`}>
                 {stat.icon}
               </div>
-              <div className="flex flex-col items-end">
-                <span className="text-xs md:text-sm font-black text-text-muted/80 uppercase tracking-[0.2em]">Real-time</span>
-                <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse mt-1" />
+              <div className="flex items-center gap-1.5 bg-green-500/10 px-2 py-0.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                <span className="text-[10px] font-bold text-green-600 uppercase tracking-wider">Live</span>
               </div>
             </div>
             
             <div>
-              <p className="text-text-muted text-xs md:text-sm font-black uppercase tracking-[0.2em] mb-2">{stat.label}</p>
-              <h2 className={`text-4xl font-black tracking-tighter ${stat.color}`}>
+              <p className="text-text-muted text-[11px] md:text-xs font-bold uppercase tracking-wider mb-1">{stat.label}</p>
+              <h2 className={`text-2xl md:text-3xl font-black tracking-tight ${stat.color}`}>
                 <CountUp value={stat.val} prefix={stat.prefix} decimals={stat.decimals} />
               </h2>
             </div>

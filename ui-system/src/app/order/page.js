@@ -104,121 +104,114 @@ export default function OrderTrackingPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-background/90 backdrop-blur-3xl flex flex-col items-center justify-center p-8 text-center"
+            className="fixed inset-0 z-[100] bg-background/90 backdrop-blur-3xl flex flex-col items-center justify-center p-6 text-center"
           >
             <motion.div
               initial={{ scale: 0.2, rotate: -45, opacity: 0 }}
               animate={{ scale: 1, rotate: 0, opacity: 1 }}
               exit={{ scale: 1.5, opacity: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 15 }}
-              className="w-48 h-48 bg-primary rounded-[4rem] flex items-center justify-center text-white text-8xl shadow-2xl mb-12 relative"
+              className="w-28 h-28 sm:w-40 sm:h-40 bg-primary rounded-3xl sm:rounded-[3rem] flex items-center justify-center text-white text-5xl sm:text-7xl shadow-2xl mb-6 sm:mb-8 relative"
             >
               ✓
             </motion.div>
-            <h1 className="text-6xl font-black text-text-main tracking-tighter leading-none mb-4 italic">Success.</h1>
-            <p className="text-text-muted text-sm md:text-base font-black uppercase tracking-[0.5em] opacity-80">Your order is now in the queue</p>
+            <h1 className="text-4xl sm:text-6xl font-black text-text-main tracking-tighter leading-none mb-3 italic">Success.</h1>
+            <p className="text-text-muted text-xs sm:text-sm font-black uppercase tracking-[0.3em] opacity-80">Order sent to Luna Cafe Kitchen</p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <main className="container-premium max-w-5xl pt-36 flex flex-col gap-16">
-        <header>
-          <p className="text-sm md:text-base font-black text-primary uppercase tracking-[0.4em] mb-4">Live Updates</p>
-          <h1 className="text-6xl font-black text-text-main tracking-tighter leading-none italic">Tracking.</h1>
-          <div className="flex items-center gap-6 mt-10">
-            <span className="bg-text-main text-background px-5 py-2 rounded-xl text-xs md:text-sm font-black uppercase tracking-widest italic">Order #{order.id.slice(-6)}</span>
-            <span className="text-text-muted text-xs md:text-sm font-black uppercase tracking-[0.3em] opacity-80">Received at {order.time}</span>
+      <main className="container-premium max-w-5xl pt-20 sm:pt-28 flex flex-col gap-6 sm:gap-10">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p className="text-xs sm:text-sm font-black text-primary uppercase tracking-[0.3em] mb-1">Live Order Status</p>
+            <h1 className="text-3xl sm:text-5xl font-black text-text-main tracking-tighter leading-none italic">Tracking.</h1>
+          </div>
+          <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+            <span className="bg-text-main text-background px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider italic">Order #{order.id.slice(-6)}</span>
+            <span className="text-text-muted text-[11px] sm:text-xs font-bold uppercase tracking-wider opacity-80">Received at {order.time}</span>
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10">
           {/* ─── Progress Column ─── */}
-          <div className="lg:col-span-7 flex flex-col gap-12">
+          <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-6">
             <AnimatePresence mode="wait">
               {order.status === 'Ready' ? (
                 <motion.div 
                   initial={{ scale: 0.9, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  className="bg-primary p-12 rounded-[3.5rem] text-center shadow-2xl relative overflow-hidden group"
+                  className="bg-primary p-6 sm:p-10 rounded-3xl sm:rounded-[2.5rem] text-center shadow-xl relative overflow-hidden group"
                 >
                   <motion.div animate={{ scale: [1, 1.1, 1], opacity: [0.1, 0.2, 0.1] }} transition={{ duration: 4, repeat: Infinity }} className="absolute inset-0 bg-white" />
                   <div className="relative z-10">
-                    <span className="text-7xl mb-8 block drop-shadow-2xl">🎁</span>
-                    <h3 className="text-4xl font-black text-white tracking-tighter italic mb-3">Service Ready.</h3>
-                    <p className="text-white/80 text-sm md:text-base font-black uppercase tracking-[0.3em]">Head to the pickup counter now</p>
+                    <span className="text-5xl sm:text-7xl mb-3 sm:mb-6 block drop-shadow-xl">🎁</span>
+                    <h3 className="text-2xl sm:text-4xl font-black text-white tracking-tighter italic mb-1 sm:mb-2">Order Ready!</h3>
+                    <p className="text-white/90 text-xs sm:text-sm font-black uppercase tracking-[0.2em]">Pick up hot at Luna Cafe Counter</p>
                   </div>
                 </motion.div>
               ) : (
                 <motion.div 
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-surface p-10 rounded-[3.5rem] flex items-center justify-between border border-border/40 relative overflow-hidden group hover-elevate"
+                  className="bg-surface p-5 sm:p-8 rounded-3xl sm:rounded-[2.5rem] flex items-center justify-between border border-border/40 relative overflow-hidden group"
                 >
-                  <div className="absolute right-0 top-0 bottom-0 w-48 bg-primary/5 skew-x-[25deg] translate-x-16 transition-transform duration-1000 group-hover:translate-x-8" />
+                  <div className="absolute right-0 top-0 bottom-0 w-36 bg-primary/5 skew-x-[25deg] translate-x-12 transition-transform duration-1000 group-hover:translate-x-6" />
                   <div className="relative z-10">
-                    <p className="text-text-muted/80 text-xs md:text-sm font-black uppercase tracking-[0.4em] mb-3">Estimated wait</p>
-                    <h3 className="text-5xl font-black text-text-main tracking-tighter italic">
-                      {order.prepTime || '10'} <span className="text-base font-bold not-italic uppercase tracking-[0.3em] opacity-60 ml-2">mins</span>
+                    <p className="text-text-muted/80 text-[10px] sm:text-xs font-black uppercase tracking-widest mb-1 sm:mb-2">Estimated wait</p>
+                    <h3 className="text-3xl sm:text-4xl font-black text-text-main tracking-tight italic">
+                      {order.prepTime || '10'} <span className="text-sm font-bold not-italic uppercase tracking-wider opacity-60 ml-1">mins</span>
                     </h3>
                   </div>
-                  <motion.div animate={{ rotate: 360 }} transition={{ duration: 25, repeat: Infinity, ease: "linear" }} className="w-20 h-20 bg-secondary rounded-[2rem] flex items-center justify-center text-primary shadow-inner">
-                    <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                  <motion.div animate={{ rotate: 360 }} transition={{ duration: 25, repeat: Infinity, ease: "linear" }} className="w-14 h-14 sm:w-16 sm:h-16 bg-secondary rounded-2xl flex items-center justify-center text-primary shadow-inner">
+                    <svg className="h-7 w-7 sm:h-8 sm:w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                   </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
 
-            <div className="bg-surface rounded-[3.5rem] p-12 border border-border/40 relative overflow-hidden hover-elevate group">
-              <div className="absolute left-[84px] top-24 bottom-24 w-2 bg-secondary/80 rounded-full" />
-              <motion.div 
-                initial={{ height: 0 }}
-                animate={{ height: `${(currentStepIndex / (steps.length - 1)) * 100}%` }}
-                className="absolute left-[84px] top-24 w-2 bg-primary rounded-full shadow-[0_0_20px_rgba(255,87,34,0.6)] z-0"
-              />
-
-              <div className="flex flex-col gap-16 relative z-10">
+            <div className="bg-surface rounded-3xl sm:rounded-[2.5rem] p-5 sm:p-8 border border-border/40 relative overflow-hidden">
+              <div className="flex flex-col gap-6 sm:gap-8 relative z-10">
                 {steps.map((step, index) => {
                   const isCompleted = index <= currentStepIndex;
                   const isCurrent = index === currentStepIndex;
                   return (
-                    <motion.div key={step.id} layout className="flex items-center gap-10 group/step">
+                    <motion.div key={step.id} layout className="flex items-center gap-4 sm:gap-6 group/step">
                       <motion.div 
                         layout 
-                        className={`w-20 h-20 rounded-[2rem] flex items-center justify-center transition-all duration-700 border-2 relative overflow-hidden ${isCurrent ? 'bg-primary/10 border-primary shadow-glow-strong scale-110 z-10' : isCompleted ? 'bg-text-main border-text-main text-background shadow-xl' : 'bg-surface border-border text-text-muted opacity-60'}`}
+                        className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl sm:rounded-[1.5rem] flex items-center justify-center transition-all duration-500 border-2 relative overflow-hidden shrink-0 ${isCurrent ? 'bg-primary/10 border-primary shadow-glow-strong scale-105 z-10' : isCompleted ? 'bg-text-main border-text-main text-background shadow-md' : 'bg-surface border-border text-text-muted opacity-60'}`}
                       >
                         {isCurrent ? (
                           <motion.div 
                             animate={{ 
-                              scale: [1, 1.2, 1], 
-                              rotate: step.id === 'Preparing' ? [-15, 15, -15, 0] : [0, 0, 0] 
+                              scale: [1, 1.15, 1], 
+                              rotate: step.id === 'Preparing' ? [-10, 10, -10, 0] : [0, 0, 0] 
                             }} 
                             transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                            className="text-4xl drop-shadow-lg relative z-10"
+                            className="text-2xl sm:text-3xl drop-shadow-md relative z-10"
                           >
                             {step.emoji}
                           </motion.div>
                         ) : isCompleted ? (
-                          <motion.svg initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-8 h-8 text-background relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={4}><path d="M5 13l4 4L19 7" /></motion.svg>
+                          <motion.svg initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-6 h-6 text-background relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={4}><path d="M5 13l4 4L19 7" /></motion.svg>
                         ) : (
-                          <span className="text-3xl grayscale opacity-50 relative z-10">{step.emoji}</span>
+                          <span className="text-xl sm:text-2xl grayscale opacity-50 relative z-10">{step.emoji}</span>
                         )}
                         
-                        {/* Background pulse for current step */}
                         {isCurrent && (
                           <motion.div 
-                            animate={{ opacity: [0.2, 0.5, 0.2], scale: [0.8, 1.2, 0.8] }}
+                            animate={{ opacity: [0.2, 0.4, 0.2], scale: [0.8, 1.1, 0.8] }}
                             transition={{ duration: 2, repeat: Infinity }}
                             className="absolute inset-0 bg-primary/20 rounded-full blur-md"
                           />
                         )}
                       </motion.div>
-                      <div className="flex-1">
-                        <h3 className={`font-black tracking-tighter italic transition-all duration-500 ${isCurrent ? 'text-primary text-3xl' : isCompleted ? 'text-text-main text-2xl' : 'text-text-muted text-xl'}`}>{step.label}</h3>
-                        <p className={`text-xs md:text-sm font-black uppercase tracking-[0.3em] mt-2 transition-all duration-500 ${isCurrent ? 'text-primary/80' : 'text-text-muted/80'}`}>{isCurrent ? step.desc : isCompleted ? 'Verified' : 'Pending'}</p>
+                      <div className="flex-1 min-w-0">
+                        <h3 className={`font-black tracking-tight italic transition-all duration-300 truncate ${isCurrent ? 'text-primary text-lg sm:text-2xl' : isCompleted ? 'text-text-main text-base sm:text-xl' : 'text-text-muted text-base'}`}>{step.label}</h3>
+                        <p className={`text-[11px] sm:text-xs font-semibold uppercase tracking-wider mt-0.5 transition-all duration-300 truncate ${isCurrent ? 'text-primary/80' : 'text-text-muted/80'}`}>{isCurrent ? step.desc : isCompleted ? 'Completed' : 'Pending'}</p>
                         
-                        {/* Live progress indicator for current step */}
                         {isCurrent && order.status !== 'Ready' && (
-                          <div className="mt-5 h-1.5 w-full max-w-[200px] bg-primary/10 rounded-full overflow-hidden relative">
+                          <div className="mt-2.5 h-1 w-full max-w-[160px] bg-primary/10 rounded-full overflow-hidden relative">
                             <motion.div 
                               className="absolute inset-y-0 left-0 w-1/3 bg-primary rounded-full"
                               animate={{ x: ['-100%', '300%'] }}
@@ -239,25 +232,25 @@ export default function OrderTrackingPage() {
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="glass-card rounded-[3.5rem] p-12 border border-white/20 shadow-2xl sticky top-36"
+              className="glass border border-border/50 rounded-3xl sm:rounded-[2.5rem] p-5 sm:p-8 shadow-xl sticky top-24"
             >
-              <h3 className="font-black text-2xl text-text-main tracking-tighter italic mb-10 pb-6 border-b border-border/50">Receipt.</h3>
-              <div className="space-y-6 mb-12">
+              <h3 className="font-black text-lg sm:text-xl text-text-main tracking-tight italic mb-5 pb-3 border-b border-border/50">Order Summary</h3>
+              <div className="space-y-4 mb-6">
                 {order.items.map((item, idx) => (
-                  <div key={idx} className="flex justify-between items-center group/item">
-                    <div className="flex items-center gap-5">
-                      <span className="w-10 h-10 flex items-center justify-center bg-secondary rounded-[1.2rem] text-sm md:text-base font-black text-text-main italic border border-border/50">{item.quantity}x</span>
-                      <span className="text-base font-black text-text-main tracking-tight group-hover/item:text-primary transition-colors italic">{item.title}</span>
+                  <div key={idx} className="flex justify-between items-center group/item text-sm sm:text-base">
+                    <div className="flex items-center gap-3">
+                      <span className="w-8 h-8 flex items-center justify-center bg-secondary rounded-xl text-xs sm:text-sm font-black text-text-main italic border border-border/50">{item.quantity}x</span>
+                      <span className="font-bold text-text-main tracking-tight group-hover/item:text-primary transition-colors italic">{item.title}</span>
                     </div>
-                    <span className="text-sm font-black text-text-muted italic">{item.price}</span>
+                    <span className="font-bold text-text-muted italic">{item.price}</span>
                   </div>
                 ))}
               </div>
-              <div className="pt-10 border-t border-dashed border-border/50 flex justify-between items-center">
-                <span className="text-text-muted text-sm md:text-base font-black uppercase tracking-[0.4em] opacity-80">Total</span>
-                <span className="text-5xl font-black text-primary tracking-tighter italic">₹{order.total}</span>
+              <div className="pt-4 border-t border-dashed border-border/50 flex justify-between items-center">
+                <span className="text-text-muted text-xs sm:text-sm font-black uppercase tracking-widest opacity-80">Total</span>
+                <span className="text-2xl sm:text-3xl font-black text-primary tracking-tight italic">₹{order.total}</span>
               </div>
-              <Button onClick={() => router.push('/menu')} className="w-full py-6 text-lg mt-12 rounded-[2rem]">Return Home</Button>
+              <Button onClick={() => router.push('/menu')} className="w-full h-14 sm:h-16 text-base font-black mt-6 rounded-2xl">Order More Items</Button>
             </motion.div>
           </div>
         </div>

@@ -26,7 +26,7 @@ export default function MenuPage() {
   const showToast = useToast();
   const socket = useSocket();
 
-  const categories = ['All', 'Meals', 'Fast Food', 'Healthy', 'Snacks', 'Drinks', 'Combo Meals'];
+  const categories = ['All', ...Array.from(new Set(items.map(i => i.category).filter(Boolean)))];
 
   // Fetch status and items logic
   const fetchMenu = async () => {
@@ -118,17 +118,17 @@ export default function MenuPage() {
   }, 0);
 
   return (
-    <div className="min-h-screen pb-44 bg-background relative animate-fade-in overflow-x-hidden">
+    <div className="min-h-screen pb-36 bg-background relative animate-fade-in overflow-x-hidden">
       <Navbar />
 
       {kitchenStatus === 'Busy' && (
-        <div className="fixed top-24 inset-x-6 z-[45] max-w-lg mx-auto">
+        <div className="fixed top-18 sm:top-24 inset-x-3 sm:inset-x-6 z-[45] max-w-lg mx-auto">
           <motion.div 
             initial={{ y: -50, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            className="glass-vibrant text-primary px-6 py-4 rounded-[2rem] text-center text-xs md:text-sm font-black uppercase tracking-[0.3em] shadow-2xl border border-primary/20"
+            className="glass-vibrant text-primary px-4 py-2.5 sm:px-6 sm:py-3.5 rounded-2xl text-center text-xs sm:text-sm font-black uppercase tracking-wider shadow-lg border border-primary/20"
           >
-            <span className="flex items-center justify-center gap-3">
+            <span className="flex items-center justify-center gap-2">
               <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
               Kitchen Busy • High Demand Mode
             </span>
@@ -136,83 +136,75 @@ export default function MenuPage() {
         </div>
       )}
 
-      <main className="container-premium pt-48">
-        {/* ─── Premium Hero Section ─── */}
-        <section className="mb-24">
+      <main className="container-premium pt-20 sm:pt-28 px-3 sm:px-6">
+        {/* ─── Compact Mobile-First Hero Section ─── */}
+        <section className="mb-8 sm:mb-12">
           <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="relative h-[400px] rounded-[4rem] overflow-hidden bg-black group"
+            className="relative h-36 sm:h-52 rounded-2xl sm:rounded-[2.5rem] overflow-hidden bg-black group"
           >
             <Image 
               src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2000&auto=format&fit=crop" 
-              alt="Hero Food" 
+              alt="Luna Cafe Food" 
               fill 
-              className="object-cover opacity-60 transition-transform duration-[10s] group-hover:scale-110"
+              priority
+              className="object-cover opacity-60 transition-transform duration-[8s] group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-            <div className="absolute inset-0 p-16 flex flex-col justify-end">
+            <div className="absolute inset-0 p-5 sm:p-8 flex flex-col justify-end">
               <motion.div
-                initial={{ y: 40, opacity: 0 }}
+                initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.3 }}
+                transition={{ delay: 0.2 }}
               >
-                <span className="glass-vibrant px-5 py-2 rounded-full text-xs md:text-sm font-black text-white uppercase tracking-[0.4em] mb-6 inline-block border border-white/20">Chef's Choice</span>
-                <h2 className="text-7xl font-black text-white tracking-tighter leading-[0.85] italic mb-6">Flavor<br />Revolution</h2>
-                <p className="text-white/60 text-lg font-bold max-w-md leading-tight">Experience campus dining redefined. Fresh ingredients, lightning speed.</p>
+                <span className="glass-vibrant px-3 py-1 rounded-full text-[10px] sm:text-xs font-black text-white uppercase tracking-wider mb-2 inline-block border border-white/20">Luna Cafe Special</span>
+                <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight italic">Flavor Revolution.</h2>
+                <p className="text-white/70 text-xs sm:text-sm font-semibold max-w-sm mt-1">Fresh ingredients, artisanal bites & lightning-fast table service.</p>
               </motion.div>
             </div>
           </motion.div>
         </section>
 
         {/* ─── Search & Discovery ─── */}
-        <div className="flex flex-col gap-12 mb-16">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-            <div className="max-w-xl">
-              <p className="text-sm md:text-base font-black text-primary uppercase tracking-[0.4em] mb-4">Discovery</p>
-              <h1 className="text-6xl font-black text-text-main tracking-tighter leading-none italic">The Menu.</h1>
+        <div className="flex flex-col gap-5 sm:gap-8 mb-8 sm:mb-10">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+              <p className="text-xs sm:text-sm font-black text-primary uppercase tracking-widest">Discovery</p>
+              <h1 className="text-3xl sm:text-4xl font-black text-text-main tracking-tight italic">Our Menu</h1>
             </div>
             
             {/* Contextual Search */}
-            <div className="w-full md:w-[400px] relative group">
-              <div className="absolute inset-y-0 left-8 flex items-center pointer-events-none text-text-muted group-focus-within:text-primary transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <div className="w-full sm:w-[340px] relative group">
+              <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-text-muted group-focus-within:text-primary transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
               <form onSubmit={(e) => e.preventDefault()} className="w-full">
                 <input 
                   type="text" 
                   aria-label="Search menu items"
-                  placeholder="Craving something specific?"
+                  placeholder="Search rolls, pizza, momos, shakes..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-secondary/50 border-2 border-transparent rounded-[2rem] py-6 pl-16 pr-8 text-sm font-black text-text-main placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/20 transition-all shadow-soft"
+                  className="w-full bg-secondary/50 border border-border/60 rounded-xl sm:rounded-2xl py-3 pl-11 pr-4 text-xs sm:text-sm font-bold text-text-main placeholder:text-text-muted focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
                 />
               </form>
             </div>
           </div>
 
-          {/* ─── Elevated Category Navigation ─── */}
-          <div className="flex gap-5 overflow-x-auto pb-8 scrollbar-hide px-4 -mx-4">
+          {/* ─── Horizontal Category Navigation ─── */}
+          <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-2 scrollbar-hide px-1 -mx-1">
             {categories.map((cat, idx) => (
               <motion.button 
                 key={cat}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ 
-                  type: "spring", 
-                  stiffness: 260, 
-                  damping: 20, 
-                  delay: idx * 0.05 
-                }}
-                whileHover={{ y: -6, scale: 1.05 }}
-                whileTap={{ scale: 0.92 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-10 py-4.5 rounded-[1.8rem] font-black text-sm md:text-base uppercase tracking-[0.3em] whitespace-nowrap transition-all duration-500 shadow-sm border-2 ${
+                className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider whitespace-nowrap transition-all duration-200 border ${
                   activeCategory === cat 
-                  ? 'bg-text-main text-background border-text-main shadow-2xl shadow-black/20 scale-110 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50' 
-                  : 'bg-surface text-text-muted border-transparent hover:border-border hover:text-text-main focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50'
+                  ? 'bg-text-main text-background border-text-main shadow-md' 
+                  : 'bg-surface text-text-muted border-border/50 hover:border-text-main/30 hover:text-text-main'
                 }`}
               >
                 {cat}
@@ -224,7 +216,7 @@ export default function MenuPage() {
         {/* ─── Dynamic Grid System ─── */}
         <motion.div 
           layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 md:gap-12"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6"
         >
           {loading ? (
             [1, 2, 3, 4, 5, 6].map((i) => (
@@ -282,33 +274,33 @@ export default function MenuPage() {
       <AnimatePresence>
         {cartItemsCount > 0 && (
           <motion.div 
-            initial={{ y: 120, opacity: 0, scale: 0.9 }}
+            initial={{ y: 100, opacity: 0, scale: 0.95 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 120, opacity: 0, scale: 0.9 }}
-            transition={{ type: "spring", stiffness: 260, damping: 25 }}
-            className="fixed bottom-28 inset-x-6 z-40 max-w-lg mx-auto"
+            exit={{ y: 100, opacity: 0, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+            className="fixed bottom-20 sm:bottom-24 inset-x-3 sm:inset-x-6 z-40 max-w-md mx-auto"
           >
             <button 
               onClick={() => router.push('/cart')}
-              className="w-full bg-text-main text-background p-6 rounded-[2.5rem] shadow-lg shadow-black/20 flex items-center justify-between cursor-pointer group hover:shadow-glow-subtle hover:-translate-y-1 active:scale-[0.97] transition-all duration-400 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50"
+              className="w-full bg-text-main text-background p-3.5 sm:p-5 rounded-2xl sm:rounded-[2rem] shadow-2xl flex items-center justify-between cursor-pointer group active:scale-[0.98] transition-all duration-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/50"
             >
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-3 sm:gap-4">
                 <motion.div 
                   initial={{ scale: 0.8 }}
                   animate={{ scale: 1 }}
                   key={cartItemsCount}
-                  className="w-14 h-14 bg-background/10 rounded-2xl flex items-center justify-center font-black text-lg"
+                  className="w-10 h-10 sm:w-12 sm:h-12 bg-background/15 rounded-xl flex items-center justify-center font-black text-sm sm:text-base text-background"
                 >
                   {cartItemsCount}
                 </motion.div>
-                <div>
-                  <p className="text-xs md:text-sm font-black uppercase tracking-[0.2em] opacity-80 leading-none mb-1.5">Total Balance</p>
-                  <p className="text-2xl font-black tracking-tighter italic">₹{cartTotal.toFixed(2)}</p>
+                <div className="text-left">
+                  <p className="text-[10px] sm:text-xs font-bold uppercase tracking-wider opacity-75 leading-none mb-1">Total</p>
+                  <p className="text-lg sm:text-xl font-black tracking-tight italic leading-none">₹{cartTotal.toFixed(2)}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-4 bg-background/10 px-6 py-3 rounded-2xl border border-white/10 group-hover:bg-background/20 transition-all">
-                <span className="font-black text-xs md:text-sm uppercase tracking-[0.2em]">Review Cart</span>
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="flex items-center gap-2 bg-background/15 px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl group-hover:bg-background/25 transition-all">
+                <span className="font-bold text-xs sm:text-sm uppercase tracking-wider">View Bag</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </div>
@@ -319,75 +311,75 @@ export default function MenuPage() {
 
       <BottomNav cartCount={cartItemsCount} />
 
-      {/* Item Detail Popup (iOS Style Sheet) */}
+      {/* Item Detail Popup (iOS Style Bottom Sheet) */}
       <AnimatePresence>
         {selectedItem && (
-          <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center p-0 sm:p-8" onClick={() => setSelectedItem(null)}>
+          <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center p-0 sm:p-6" onClick={() => setSelectedItem(null)}>
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-text-main/30 backdrop-blur-md" 
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
             />
             <motion.div
               initial={{ y: "100%", opacity: 0.5 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: "100%", opacity: 0.5 }}
-              transition={{ type: "spring", damping: 28, stiffness: 220, mass: 0.8 }}
+              transition={{ type: "spring", damping: 28, stiffness: 260 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl bg-surface rounded-t-[3.5rem] sm:rounded-[4rem] shadow-2xl overflow-hidden z-10"
+              className="relative w-full max-w-lg bg-surface rounded-t-[2.5rem] sm:rounded-3xl shadow-2xl overflow-hidden z-10 max-h-[90vh] flex flex-col"
             >
-              <div className="w-full h-[400px] bg-secondary relative group">
+              {/* Close handle for mobile */}
+              <div className="w-12 h-1.5 bg-border/80 rounded-full mx-auto my-3 sm:hidden shrink-0" />
+              
+              <div className="w-full h-48 sm:h-64 bg-secondary relative shrink-0">
                 {selectedItem.image ? (
-                  <Image src={selectedItem.image} alt={selectedItem.title} fill sizes="(max-width: 640px) 100vw, 42rem" className="object-cover transition-transform duration-[2s] group-hover:scale-110" />
+                  <Image src={selectedItem.image} alt={selectedItem.title} fill sizes="(max-width: 640px) 100vw, 32rem" className="object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-text-muted/80 text-xs md:text-sm font-black uppercase tracking-[0.2em]">No Image</div>
+                  <div className="w-full h-full flex items-center justify-center text-text-muted/80 text-xs font-bold uppercase tracking-wider">No Image</div>
                 )}
                 
-                {/* Close handle for mobile */}
-                <div className="absolute top-4 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-white/30 rounded-full sm:hidden" />
-                
                 <motion.button 
-                  whileHover={{ scale: 1.1, rotate: 90 }}
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setSelectedItem(null)} 
-                  className="absolute top-8 right-8 w-14 h-14 glass rounded-[1.5rem] flex items-center justify-center shadow-xl text-text-main hover:bg-white transition-all z-20 border border-white/20"
+                  className="absolute top-4 right-4 w-10 h-10 glass rounded-xl flex items-center justify-center shadow-lg text-text-main hover:bg-white transition-all z-20 border border-white/20"
+                  aria-label="Close details"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M6 18L18 6M6 6l12 12" />
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </motion.button>
               </div>
 
-              <div className="p-12">
-                <div className="flex justify-between items-start mb-10">
+              <div className="p-5 sm:p-8 overflow-y-auto">
+                <div className="flex justify-between items-start mb-6">
                   <div>
-                    <h2 className="text-4xl font-black text-text-main tracking-tighter leading-none">{selectedItem.title}</h2>
-                    <p className="text-sm md:text-base font-black text-text-muted uppercase tracking-[0.3em] mt-4 opacity-60">{selectedItem.subtitle}</p>
+                    <h2 className="text-2xl sm:text-3xl font-black text-text-main tracking-tight leading-tight">{selectedItem.title}</h2>
+                    <p className="text-xs sm:text-sm font-bold text-text-muted uppercase tracking-wider mt-1 opacity-75">{selectedItem.subtitle}</p>
                   </div>
-                  <div className="text-right">
-                    <span className="text-4xl font-black text-primary tracking-tighter italic">
+                  <div className="text-right shrink-0 ml-4">
+                    <span className="text-2xl sm:text-3xl font-black text-primary tracking-tight italic">
                       {selectedItem.isFlashSale ? selectedItem.salePrice : selectedItem.price}
                     </span>
                     {selectedItem.isFlashSale && (
-                      <p className="text-sm font-bold text-text-muted line-through opacity-70 mt-1">{selectedItem.price}</p>
+                      <p className="text-xs font-bold text-text-muted line-through opacity-70 mt-0.5">{selectedItem.price}</p>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-6 text-xs md:text-sm font-black text-text-muted uppercase tracking-[0.2em] mb-12 bg-secondary/50 px-6 py-4 rounded-2xl w-fit border border-border/50">
-                  <span className="flex items-center gap-2.5"><span className="text-primary text-base">★</span> {selectedItem.rating || '4.5'}</span>
-                  <span className="w-2 h-2 bg-border rounded-full" />
-                  <span className="flex items-center gap-2.5">⏱ {selectedItem.time || '12 min'}</span>
+                <div className="flex items-center gap-4 text-xs font-bold text-text-muted uppercase tracking-wider mb-8 bg-secondary/50 px-4 py-3 rounded-xl w-fit border border-border/50">
+                  <span className="flex items-center gap-1.5"><span className="text-primary text-sm">★</span> {selectedItem.rating || '4.5'}</span>
+                  <span className="w-1.5 h-1.5 bg-border rounded-full" />
+                  <span className="flex items-center gap-1.5">⏱ {selectedItem.time || '12 min'}</span>
                 </div>
 
                 <Button
                   onClick={() => { if(selectedItem.inStock) { addToCart(selectedItem); setSelectedItem(null); } }}
                   disabled={!selectedItem.inStock}
                   variant="primary"
-                  className="w-full py-6 text-lg shadow-2xl active:scale-[0.98] transition-all"
+                  className="w-full py-4 text-sm sm:text-base shadow-xl active:scale-[0.98] transition-all rounded-xl"
                 >
-                  {selectedItem.inStock ? `Add to Order` : 'Sold Out'}
+                  {selectedItem.inStock ? `Add to Order • ${selectedItem.isFlashSale ? selectedItem.salePrice : selectedItem.price}` : 'Sold Out'}
                 </Button>
               </div>
             </motion.div>
